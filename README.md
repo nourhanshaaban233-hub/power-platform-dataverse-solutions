@@ -1,0 +1,62 @@
+# ⚡ Power Platform & Dataverse Solutions
+
+End-to-end **Microsoft Power Platform** solutions I designed and built for a multi-entity healthcare group: Dataverse data models, model-driven apps extended with custom JavaScript web resources, canvas apps, Power Automate flows and embedded Power BI.
+
+![Power Apps](https://img.shields.io/badge/Power%20Apps-742774?logo=powerapps&logoColor=white)
+![Dataverse](https://img.shields.io/badge/Dataverse-0B556A)
+![Power Automate](https://img.shields.io/badge/Power%20Automate-0066FF?logo=powerautomate&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
+![JavaScript](https://img.shields.io/badge/Web%20resources-JavaScript-F7DF1E?logo=javascript&logoColor=black)
+
+> **Sanitised case studies.** Logic, models and automation are real; environment addresses, IDs, people and business data were removed.
+
+---
+
+## Solutions
+
+| | Solution | What it is | Status |
+|---|---|---|---|
+| 🗂️ | **[Strategic Project Management Module](project-management-module/README.md)** | Portfolio intake → approval → milestones and tasks → revenue and KPIs → escalations, with a 25k-line custom app, 22 tables, 13 flows, a compliance rule engine and an embedded Power BI dashboard | ✅ Published |
+| 🏷️ | Organisation Taxonomy app | Web-resource mini-apps for organisation master data | 🔄 Next |
+| 📑 | Report data management app | Model-driven app for the report reference and submission cycle | 🔄 Next |
+| 📱 | Canvas app (SharePoint & Dataverse versions) | The same app on two data sources, compared | 🔄 Next |
+
+## How the pieces fit
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    MD[(Organisation master data<br/>regions · BUs · departments ·<br/>functions)] --> PM[Project Management<br/>Module]
+    MD --> TX[Taxonomy app]
+    MD --> RD[Report data<br/>management]
+    PM --> PBI[Power BI<br/>monitoring]
+    RD --> PBI
+    PM & RD --> AUTO[Power Automate<br/>approvals · alerts · SPI]
+    AUTO --> M365[Outlook · Teams]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class MD c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class PM c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class TX c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class RD c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class PBI c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class AUTO c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class M365 c6
+```
+
+## Skills shown
+
+- **Data modelling** in Dataverse: master data as lookups, one shared task table, column security, choice design
+- **Model-driven apps** extended with **single-page JavaScript web resources** on the Dataverse Web API
+- **Row-level access** built from region → BU → department roles, applied as server-side OData filters
+- **Power Automate**: event and schedule triggers, approvals, roll-up calculations, Teams and Outlook notifications
+- **Governance**: a configurable compliance rule engine with audit-based activity tracking
+
+---
+
+**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221) · [All projects](https://github.com/nourhanshaaban233-hub)

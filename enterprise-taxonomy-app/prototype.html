@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrgMaster · Enterprise Taxonomy prototype</title>
+<style>
+:root { --pa:#0B556A; --pa2:#083F4F; --bg:#F4F7F8; --card:#fff; --ink:#1C2A30; --muted:#66777E; --line:#E1E8EB; --chip:#E7F1F3; --ok:#2E7D4F; --warn:#B7791F; --bad:#C0392B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121A1D; --card:#1B2529; --ink:#E6EEF0; --muted:#9DB0B6; --line:#2C3A3F; --chip:#21343A; } }
+:root[data-theme="dark"] { --bg:#121A1D; --card:#1B2529; --ink:#E6EEF0; --muted:#9DB0B6; --line:#2C3A3F; --chip:#21343A; }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.appbar { background:var(--pa); color:#fff; padding:12px 18px; display:flex; align-items:center; gap:12px; }
+.appbar b { font-size:17px; } .appbar span { opacity:.8; font-size:12px; } .appbar .r { margin-left:auto; }
+.wrap { max-width:1240px; margin:0 auto; padding:16px; }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+.tabs span { padding:8px 14px; border-radius:999px; cursor:pointer; background:var(--card); border:1px solid var(--line); font-size:13px; }
+.tabs span.on { background:var(--pa); color:#fff; border-color:var(--pa); font-weight:600; }
+.cols { display:grid; grid-template-columns:1.25fr 1fr; gap:14px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+.panel h3 { margin:0 0 10px; font-size:15px; }
+.tree ul { list-style:none; margin:0; padding-left:20px; border-left:1px dashed var(--line); } .tree > ul { padding-left:0; border:none; }
+.node { display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:8px; cursor:pointer; }
+.node:hover { background:var(--chip); } .node.sel { background:var(--chip); outline:2px solid var(--pa); }
+.tw { width:16px; color:var(--muted); font-size:11px; }
+.lvl { font-size:10px; padding:1px 7px; border-radius:999px; background:var(--chip); color:var(--pa); font-weight:600; white-space:nowrap; }
+.code { font-size:11px; color:var(--muted); margin-left:auto; font-family:Consolas,monospace; }
+.kv { display:grid; grid-template-columns:140px 1fr; gap:6px 10px; font-size:13px; } .kv span { color:var(--muted); }
+.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; font-size:13px; }
+.btn.primary { background:var(--pa); color:#fff; border-color:var(--pa); font-weight:600; }
+.f { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; } .f label { font-size:12px; color:var(--muted); }
+select, input, textarea { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; } th { color:var(--muted); font-weight:600; }
+.stepper { display:flex; gap:4px; flex-wrap:wrap; } .stepper i { font-style:normal; font-size:11px; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--muted); }
+.stepper i.done { background:#DDEFE3; color:var(--ok); } .stepper i.now { background:var(--pa); color:#fff; } .stepper i.rej { background:#F8DEDA; color:var(--bad); }
+.search { width:100%; margin-bottom:10px; }
+.guide { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.g { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; } .g b { display:block; margin:6px 0 4px; }
+.demo { position:fixed; right:14px; bottom:14px; background:#FDF1D2; color:#5C3E00; font-size:12px; padding:6px 12px; border-radius:999px; }
+@media (max-width:860px) { .cols, .grid2, .guide { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="appbar"><b>🏷️ OrgMaster</b><span>Enterprise Taxonomy App</span><span class="r">Signed in as: Taxonomy admin (demo)</span></div>
+<div class="wrap"><div class="tabs" id="tabs"></div><div id="view"></div></div>
+<div class="demo">Prototype · synthetic data only</div>
+<script>
+// ───────── Synthetic master data ─────────
+const T = { org: { label: "Organisation", levels: ["Company","Region","Business unit","Sector","Department","Function","Section"] },
+  clinical: { label: "Clinical", levels: ["Specialty","Sub-specialty","Diagnosis"] }, commercial: { label: "Commercial", levels: ["Account","Sub-account","Branch"] } };
+let uid = 0; const N = (name, level, kids = []) => ({ id: ++uid, name, level, code: level.slice(0, 3).toUpperCase() + "-" + String(uid).padStart(3, "0"), from: "2025-01-01", to: "", kids, open: level === "Company" || level === "Region" || level === "Specialty" || level === "Account" });
+const dept = (d, fns) => N(d, "Department", fns.map(([f, secs]) => N(f, "Function", secs.map((s) => N(s, "Section")))));
+const TREES = {
+  org: [N("Group Holding", "Company", [
+    N("Region A", "Region", [N("BU 1 · General Hospital", "Business unit", [N("Clinical sector", "Sector", [dept("Medical Services", [["Outpatient", ["Clinics", "Day care"]], ["Inpatient", ["Wards"]]]), dept("Quality", [["Patient safety", ["Incident review"]]])]), N("Corporate sector", "Sector", [dept("Finance", [["Accounting", ["Payables", "Receivables"]], ["Budgeting", []]]), dept("HR", [["Talent", ["Recruitment"]], ["Payroll", []]])])]), N("BU 2 · Women's Hospital", "Business unit", [N("Clinical sector", "Sector", [dept("Obstetrics", [["Delivery", ["Labour ward"]]])])])]),
+    N("Region B", "Region", [N("BU 3 · Medical Centre", "Business unit", [N("Clinical sector", "Sector", [dept("Medical Services", [["Outpatient", ["Clinics"]]])]), N("Corporate sector", "Sector", [dept("IT", [["Applications", ["Power Platform"]], ["Infrastructure", []]])])])])])],
+  clinical: ["Cardiology", "Orthopaedics", "Paediatrics", "Dermatology"].map((s) => N(s, "Specialty", [N(s + " · adult", "Sub-specialty", [N("Diagnosis group A", "Diagnosis"), N("Diagnosis group B", "Diagnosis")]), N(s + " · interventional", "Sub-specialty", [N("Diagnosis group C", "Diagnosis")])])),
+  commercial: ["Insurance Co. A", "Insurance Co. B", "Corporate client C"].map((a, i) => N(a, "Account", [N(a + " · Gold plan", "Sub-account", [N("Branch " + (i * 2 + 1), "Branch"), N("Branch " + (i * 2 + 2), "Branch")]), N(a + " · Basic plan", "Sub-account", [N("Branch " + (i * 2 + 9), "Branch")])])),
+};
+const FLOW = { org: ["Pending EA review", "Pending BT & HR review", "Pending final review", "Approved", "Implemented"], clinical: ["Pending EA review", "Pending Clinical Governance review", "Pending final review", "Approved", "Implemented"] };
+let requests = [
+  { id: "TR-1042", type: "Add", entity: "Function", name: "Revenue assurance", parent: "Finance", tree: "org", step: 1, by: "Dept manager 03", reason: "New team created in the 2027 structure" },
+  { id: "TR-1043", type: "Modify", entity: "Department", name: "Medical Services → Ambulatory Care", parent: "BU 3", tree: "org", step: 0, by: "Dept manager 07", reason: "Rename after the service-line redesign" },
+  { id: "TR-1044", type: "Add", entity: "Sub-specialty", name: "Sports orthopaedics", parent: "Orthopaedics", tree: "clinical", step: 2, by: "Medical director 01", reason: "New clinic opening in Q1" },
+  { id: "TR-1045", type: "Add", entity: "Branch", name: "Branch 21", parent: "Insurance Co. A · Gold plan", tree: "commercial", step: 2, by: "Contracts officer 02", reason: "Auto-approved after the 15-minute window" },
+];
+let tab = "Organisation tree", cur = "org", selected = null, q = "";
+const $ = (s) => document.querySelector(s);
+function toast(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#14323b;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:13px"; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+const TABS = ["Guide", "Organisation tree", "Clinical tree", "Commercial tree", "New change request", "Governance"];
+function count(nodes) { return nodes.reduce((a, n) => a + 1 + count(n.kids), 0); }
+function find(nodes, id) { for (const n of nodes) { if (n.id === id) return n; const f = find(n.kids, id); if (f) return f; } return null; }
+function match(n) { return !q || n.name.toLowerCase().includes(q) || n.kids.some(match); }
+function treeHtml(nodes) { return `<ul>${nodes.filter(match).map((n) => `<li><div class="node ${selected === n.id ? "sel" : ""}" onclick="pickNode(${n.id})"><span class="tw" onclick="event.stopPropagation();toggle(${n.id})">${n.kids.length ? (n.open || q ? "▾" : "▸") : "•"}</span><span>${n.name}</span><span class="lvl">${n.level}</span><span class="code">${n.code}</span></div>${n.kids.length && (n.open || q) ? treeHtml(n.kids) : ""}</li>`).join("")}</ul>`; }
+function toggle(id) { const n = find(TREES[cur], id); n.open = !n.open; render(); }
+function pickNode(id) { selected = id; render(); }
+function steps(r) { const f = FLOW[r.tree] || ["Pending EA review", "Approved", "Implemented"]; return `<div class="stepper">${f.map((s, i) => `<i class="${r.rejected && i === r.step ? "rej" : i < r.step ? "done" : i === r.step ? "now" : ""}">${s.replace("Pending ", "").replace(" review", "")}</i>`).join("")}</div>`; }
+function render() {
+  $("#tabs").innerHTML = TABS.map((t) => `<span class="${t === tab ? "on" : ""}" onclick="tab='${t}';selected=null;q='';render()">${t}${t === "Governance" ? ` (${requests.filter((r) => !r.rejected && r.step < (FLOW[r.tree] || [0, 0, 0]).length - 1).length})` : ""}</span>`).join("");
+  const v = $("#view");
+  if (tab.endsWith("tree")) {
+    cur = tab.startsWith("Org") ? "org" : tab.startsWith("Clin") ? "clinical" : "commercial";
+    const n = selected ? find(TREES[cur], selected) : null;
+    v.innerHTML = `<div class="cols"><div class="panel"><h3>${T[cur].label} hierarchy · ${count(TREES[cur])} nodes</h3><input class="search" placeholder="Search the tree…" value="${q}" oninput="q=this.value.toLowerCase();render();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"><div class="tree">${treeHtml(TREES[cur])}</div></div>
+      <div><div class="panel"><h3>Node view</h3>${n ? `<div class="kv"><span>Name</span><b>${n.name}</b><span>Level</span><div>${n.level}</div><span>Code</span><div>${n.code}</div><span>HR code</span><div>HR-${n.code.split("-")[1]}</div><span>Effective from</span><div>${n.from}</div><span>Effective to</span><div>${n.to || "—"}</div><span>Children</span><div>${n.kids.length}</div></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="prefill(${n.id},'Add')">＋ Request child</button><button class="btn" onclick="prefill(${n.id},'Modify')">✏ Request change</button></div>` : `<div style="color:var(--muted)">Select a node to see its codes, validity dates and children.</div>`}</div>
+      <div class="panel"><h3>Levels</h3><div class="stepper">${T[cur].levels.map((l) => `<i class="done">${l}</i>`).join("")}</div><p style="color:var(--muted);font-size:12px;margin-bottom:0">Every level is a governed Dataverse table with its own code, HR code and validity dates.</p></div></div></div>`;
+  } else if (tab === "New change request") {
+    v.innerHTML = `<div class="panel" style="max-width:760px"><h3>Submit a change request</h3><div class="grid2"><div class="f"><label>Request type</label><select id="r_type"><option>Add</option><option>Modify</option></select></div><div class="f"><label>Entity type</label><select id="r_entity">${["Business unit","Sector","Department","Function","Section","Position","Specialty","Sub-specialty","Diagnosis","Account","Sub-account","Branch"].map((e) => `<option ${e === (window._pre?.entity || "") ? "selected" : ""}>${e}</option>`).join("")}</select></div>
+      <div class="f"><label>Name *</label><input id="r_name" value="${window._pre?.name || ""}" placeholder="e.g. Revenue assurance"></div><div class="f"><label>Parent</label><input id="r_parent" value="${window._pre?.parent || ""}" placeholder="e.g. Finance"></div><div class="f"><label>Effective from</label><input type="date" value="2027-01-01"></div><div class="f"><label>Supporting document</label><input type="file"></div></div>
+      <div class="f"><label>Business justification *</label><textarea id="r_reason" rows="3" placeholder="Why is this change needed?"></textarea></div><button class="btn primary" onclick="submitReq()">Submit request</button>
+      <p style="color:var(--muted);font-size:12px">Routing: EA review → BT & HR (organisation) or Clinical Governance (clinical) → final review → implemented. Overdue requests auto-escalate every 5 minutes.</p></div>`;
+    window._pre = null;
+  } else if (tab === "Governance") {
+    v.innerHTML = `<div class="panel"><h3>Change requests</h3><table><thead><tr><th>ID</th><th>Request</th><th>Requested by</th><th>Progress</th><th></th></tr></thead><tbody>${requests.map((r, i) => { const f = FLOW[r.tree] || ["Pending EA review", "Approved", "Implemented"]; const done = r.step >= f.length - 1 || r.rejected; return `<tr><td>${r.id}</td><td><b>${r.type} ${r.entity}</b>: ${r.name}<div style="color:var(--muted);font-size:12px">under ${r.parent} · ${r.reason}</div></td><td>${r.by}</td><td>${steps(r)}</td><td style="white-space:nowrap">${done ? (r.rejected ? "Rejected" : "✅ Done") : `<button class="btn primary" onclick="adv(${i})">Approve step</button> <button class="btn" onclick="rej(${i})">Reject</button>`}</td></tr>`; }).join("")}</tbody></table></div>`;
+  } else {
+    v.innerHTML = `<div class="guide">${[["🏢","Organisation tree","Company → region → BU → sector → department → function → section, with positions and people assignments."],["🩺","Clinical tree","Specialties, sub-specialties, diagnoses and doctor assignments."],["💼","Commercial tree","Accounts, sub-accounts and branches; low-risk changes auto-approve."],["📝","Change requests","Anyone can request an add or a change, with a justification and a document."],["🔁","Governance","EA, BT & HR and Clinical Governance review; every step is logged and announced in Teams."],["📐","One source of truth","Power BI, SharePoint, security and AI agents read the same codes."]].map((g) => `<div class="g">${g[0]}<b>${g[1]}</b><div style="color:var(--muted);font-size:13px">${g[2]}</div></div>`).join("")}</div>`;
+  }
+}
+function prefill(id, type) { const n = find(TREES[cur], id); const lv = T[cur].levels; window._pre = type === "Add" ? { entity: lv[Math.min(lv.length - 1, lv.indexOf(n.level) + 1)], parent: n.name, name: "" } : { entity: n.level, parent: "", name: n.name }; tab = "New change request"; render(); document.getElementById("r_type").value = type; }
+function submitReq() { const name = $("#r_name").value.trim(), reason = $("#r_reason").value.trim(); if (!name || !reason) { toast("Name and justification are required"); return; } const entity = $("#r_entity").value; const tree = ["Specialty","Sub-specialty","Diagnosis"].includes(entity) ? "clinical" : ["Account","Sub-account","Branch"].includes(entity) ? "commercial" : "org"; requests.unshift({ id: "TR-" + (Math.max(...requests.map((x) => +x.id.slice(3))) + 1), type: $("#r_type").value, entity, name, parent: $("#r_parent").value || "—", tree, step: 0, by: "You", reason }); tab = "Governance"; render(); toast("Request submitted · EA notified in Teams (demo)"); }
+function adv(i) { const r = requests[i]; r.step++; const f = FLOW[r.tree] || ["", "", ""]; if (r.step === f.length - 1) toast("Implemented · Teams card posted with the full parent path (demo)"); render(); }
+function rej(i) { requests[i].rejected = true; toast("Rejected · requester notified (demo)"); render(); }
+try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("theme")) document.documentElement.dataset.theme = h.get("theme"); if (h.get("tab")) tab = h.get("tab"); if (h.get("node")) { selected = +h.get("node"); const k = tab.startsWith("Clin") ? "clinical" : tab.startsWith("Comm") ? "commercial" : "org"; const open = (ns) => ns.some((n) => (n.id === selected || open(n.kids)) && (n.open = true)); open(TREES[k]); } } catch (e) {}
+render();
+</script>
+</body>
+</html>

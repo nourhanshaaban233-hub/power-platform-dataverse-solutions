@@ -14,6 +14,15 @@
 
 📚 **Deep dives:** [Data model](docs/data-model.md) · [Automation flows](docs/automation-flows.md) · [Compliance Monitor](docs/compliance-monitor.md) · [Core logic excerpts](src/core-logic-excerpts.js)
 
+## 🖥️ Interactive prototype
+
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html)**. It runs in the browser on synthetic data and shows how the app behaves: filter the portfolio, create a project with the **New project** wizard (it lands as *Pending approval*), open a project to move milestones on the Kanban, approve or hold it, and build a rule in the **Compliance Monitor**.
+
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html"><img src="prototype-portfolio.png" width="49%" alt="Project portfolio view"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html#project=1"><img src="prototype-project.png" width="49%" alt="Project detail with milestone Kanban"></a>
+</p>
+
 ---
 
 ## The business problem

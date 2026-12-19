@@ -11,6 +11,15 @@
 
 📚 **Deep dive:** [Change-request & approval workflow](docs/change-request-workflow.md)
 
+## 🖥️ Interactive prototype
+
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html)**. It runs in the browser on synthetic data: browse and search the organisation, clinical and commercial trees, pick a node to see its codes and validity dates, raise a **Request child** or **Request change**, then walk it through the approval steps on the **Governance** tab.
+
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Organisation%20tree&node=5"><img src="prototype-tree.png" width="49%" alt="Organisation tree with node view"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Governance"><img src="prototype-governance.png" width="49%" alt="Governance tab with approval steppers"></a>
+</p>
+
 ---
 
 ## Why it matters

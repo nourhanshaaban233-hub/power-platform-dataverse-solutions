@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Module · Power Apps prototype</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root { --pa:#742774; --pa2:#5A1F5A; --bg:#F5F5F7; --card:#fff; --ink:#1F2430; --muted:#6B7280; --line:#E4E6EB; --chip:#F1EDF4; --ok:#2E7D4F; --warn:#B7791F; --bad:#C0392B; --info:#2C62A0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16151A; --card:#211F27; --ink:#ECEAF1; --muted:#A6A2B3; --line:#34303D; --chip:#2E2836; } }
+:root[data-theme="dark"] { --bg:#16151A; --card:#211F27; --ink:#ECEAF1; --muted:#A6A2B3; --line:#34303D; --chip:#2E2836; }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.appbar { background:var(--pa); color:#fff; height:48px; display:flex; align-items:center; gap:14px; padding:0 16px; font-weight:600; }
+.appbar .env { margin-left:auto; font-weight:400; font-size:12px; opacity:.85; }
+.layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 48px); }
+.nav { background:var(--card); border-right:1px solid var(--line); padding:12px 8px; }
+.nav h5 { margin:14px 10px 6px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+.nav a { display:flex; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--ink); text-decoration:none; font-size:13px; }
+.nav a.on { background:var(--chip); color:var(--pa); font-weight:600; box-shadow:inset 3px 0 0 var(--pa); }
+.main { padding:18px 22px 60px; min-width:0; }
+.top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.top h1 { margin:0; font-size:22px; font-weight:600; }
+.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; font-size:13px; }
+.btn.primary { background:var(--pa); color:#fff; border-color:var(--pa); font-weight:600; }
+.btn.danger { color:var(--bad); }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.seg { display:flex; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.seg span { padding:7px 14px; cursor:pointer; font-size:13px; } .seg span.on { background:var(--pa); color:#fff; }
+select, input, textarea { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+.pc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; cursor:pointer; transition:.15s; }
+.pc:hover { box-shadow:0 6px 18px rgba(60,20,70,.12); transform:translateY(-1px); }
+.pc .t { font-weight:600; margin:6px 0 2px; } .pc .m { color:var(--muted); font-size:12px; }
+.badge { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; }
+.prog { height:7px; background:var(--chip); border-radius:6px; overflow:hidden; margin:10px 0 4px; } .prog i { display:block; height:100%; background:var(--pa); }
+.row { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+.alert { margin-top:8px; font-size:12px; color:var(--bad); }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; } .kpi b { display:block; font-size:24px; } .kpi span { color:var(--muted); font-size:12px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+.tabs { display:flex; gap:20px; border-bottom:1px solid var(--line); margin:10px 0 14px; overflow-x:auto; }
+.tabs span { padding:9px 0; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; } .tabs span.on { border-color:var(--pa); font-weight:600; color:var(--pa); }
+.kanban { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.col { background:var(--chip); border-radius:10px; padding:10px; min-height:160px; } .col h4 { margin:0 0 8px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.tk { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px; margin-bottom:8px; font-size:13px; }
+.tk .m { font-size:11px; color:var(--muted); }
+table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; } th { color:var(--muted); font-weight:600; }
+.modal { position:fixed; inset:0; background:rgba(20,10,30,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:10; } .modal.open { display:flex; }
+.box { background:var(--card); border-radius:14px; width:min(680px,100%); padding:22px; max-height:92vh; overflow:auto; }
+.steps { display:flex; gap:6px; margin:12px 0 18px; } .steps div { flex:1; text-align:center; font-size:12px; padding:8px 4px; border-radius:8px; background:var(--chip); color:var(--muted); }
+.steps div.on { background:var(--pa); color:#fff; font-weight:600; } .steps div.done { background:#E4D7E6; color:var(--pa2); }
+.f { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; } .f label { font-size:12px; color:var(--muted); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.demo { position:fixed; right:14px; bottom:14px; background:#FDF1D2; color:#5C3E00; font-size:12px; padding:6px 12px; border-radius:999px; z-index:11; }
+.cond { display:grid; grid-template-columns:1.2fr 1fr 1fr auto; gap:8px; margin-bottom:8px; }
+@media (max-width:860px) { .layout { grid-template-columns:1fr; } .nav { display:flex; overflow-x:auto; padding:6px; border-right:none; border-bottom:1px solid var(--line); } .nav h5 { display:none; } .nav a { white-space:nowrap; } .kanban { grid-template-columns:1fr 1fr; } .kpis { grid-template-columns:1fr 1fr; } .grid2, .cond { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="appbar">⋮⋮⋮ &nbsp;Power Apps &nbsp;|&nbsp; Project Module <span class="env">Environment: Demo · synthetic data</span></div>
+<div class="layout">
+  <nav class="nav" id="nav"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="modal" id="wiz"><div class="box" id="wizbox"></div></div>
+<div class="demo">Prototype · synthetic data only</div>
+<script>
+// ───────── Synthetic data ─────────
+let seed = 9; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); const pick = (a) => a[Math.floor(rnd() * a.length)];
+const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services"];
+const NAMES = ["Patient portal","Tele-consultation","Home care expansion","Lab turnaround","Pharmacy automation","Day-surgery unit","Energy saving","ERP upgrade","HR self-service","Clinic scheduling","Data platform","Bed management"];
+const ST = { "In Progress":"#2C62A0", "Delayed":"#C0392B", "Completed":"#2E7D4F", "Pending approval":"#B7791F", "On Hold":"#6B7280", "Not started":"#8E8E9A" };
+let projects = NAMES.map((n, i) => { const status = pick(["In Progress","In Progress","Delayed","Completed","Pending approval","On Hold","Not started"]); const progress = status === "Completed" ? 100 : status === "Not started" || status === "Pending approval" ? 0 : 20 + Math.floor(rnd() * 70); const planned = Math.min(100, progress + Math.floor(rnd() * 30) - 5);
+  const idle = status === "Not started" || status === "Pending approval", st = status === "In Progress" && progress / Math.max(planned, 1) < 0.8 ? "Delayed" : status;
+  return { id: i + 1, name: n, category: pick(["Revenue Generating","Cost Saving","Non Revenue Generating"]), department: pick(DEPTS), region: pick(["Region A","Region B","Region C"]), priority: pick(["Critical","High","Medium","Low"]), status: st, progress, planned: idle ? 0 : status === "Completed" ? 100 : Math.max(planned, progress < 100 ? progress + 2 : 100, 1), owner: "Owner " + String(1 + Math.floor(rnd() * 8)).padStart(2, "0"), sponsor: "Sponsor " + (1 + Math.floor(rnd() * 3)), mine: rnd() < 0.35 }; });
+const PHASES = ["Design","Build","Pilot","Rollout"], TSTATUS = ["Not started","In progress","Delayed","Done"];
+const TNAMES = { Design: ["Requirements","Process mapping"], Build: ["Configuration","Data migration"], Pilot: ["User testing","Training"], Rollout: ["Go-live","Sign-off"] };
+const tasks = {}; projects.forEach((p) => { tasks[p.id] = []; const doneUpTo = Math.floor(p.progress / 25); PHASES.forEach((ph, k) => { for (let t = 0; t < 2; t++) { const s = p.status === "Completed" ? "Done" : ["Not started","Pending approval"].includes(p.status) ? "Not started" : k < doneUpTo ? "Done" : k === doneUpTo ? (p.status === "Delayed" && t === 0 ? "Delayed" : "In progress") : "Not started"; tasks[p.id].push({ milestone: `M${k + 1} · ${ph}`, task: TNAMES[ph][t], owner: p.owner, status: s, due: pick(["15 Jan","30 Jan","15 Feb","28 Feb","15 Mar"]) }); } }); });
+let view = "portfolio", seg = "All", fdept = "", sel = null, dtab = "Milestones", chart, wstep = 0, draft = {};
+const $ = (s) => document.querySelector(s);
+const NAV = [["Main view", [["portfolio","🗂️","Project Module"],["dashboard","📊","Monitoring Dashboard"],["revenue","💰","Revenue Management"],["spi","📈","Weekly SPI"],["compliance","🛡️","Compliance Monitor"]]], ["Setup tables", [["setup","⚙️","Milestones · Tasks · Roles · Templates"]]]];
+function toast(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#2b2433;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:13px"; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+const spi = (p) => (["Completed","Not started","Pending approval"].includes(p.status) || !p.planned ? 100 : Math.min(130, Math.round((p.progress / p.planned) * 100)));
+function nav() { $("#nav").innerHTML = NAV.map(([h, items]) => `<h5>${h}</h5>` + items.map(([k, i, t]) => `<a class="${view === k || (view === "detail" && k === "portfolio") ? "on" : ""}" onclick="go('${k}')">${i} ${t}</a>`).join("")).join(""); }
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+function list() { return projects.filter((p) => (seg === "All" || (seg === "My projects" && p.mine) || p.status === seg) && (!fdept || p.department === fdept)); }
+function render() {
+  nav(); if (chart) { chart.destroy(); chart = null; }
+  const m = $("#main");
+  if (view === "portfolio") {
+    const L = list(), delayed = projects.filter((p) => p.status === "Delayed").length;
+    m.innerHTML = `<div class="top"><h1>Projects</h1><button class="btn primary" style="margin-left:auto" onclick="openWizard()">＋ New project</button><button class="btn" onclick="toast('Exports projects, revenue, escalations and latest updates to Excel (demo)')">⬇ Export to Excel</button></div>
+      <div class="kpis"><div class="kpi"><span>Projects</span><b>${projects.length}</b></div><div class="kpi"><span>Average progress</span><b>${Math.round(projects.reduce((a, p) => a + p.progress, 0) / projects.length)}%</b></div><div class="kpi"><span>Delayed</span><b style="color:var(--bad)">${delayed}</b></div><div class="kpi"><span>Pending approval</span><b style="color:var(--warn)">${projects.filter((p) => p.status === "Pending approval").length}</b></div></div>
+      <div class="filters"><div class="seg">${["All","My projects","Pending approval","Delayed","On Hold"].map((s) => `<span class="${s === seg ? "on" : ""}" onclick="seg='${s}';render()">${s}</span>`).join("")}</div>
+      <select onchange="fdept=this.value;render()"><option value="">All departments</option>${DEPTS.map((d) => `<option ${d === fdept ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+      <div class="cards">${L.map((p) => `<div class="pc" onclick="openProject(${p.id})"><span class="badge" style="background:${ST[p.status]}22;color:${ST[p.status]}">${p.status}</span> <span class="badge" style="background:var(--chip);color:var(--muted)">${p.priority}</span>
+        <div class="t">P${String(p.id).padStart(2, "0")} · ${p.name}</div><div class="m">${p.category} · ${p.department} · ${p.region}</div>
+        <div class="prog"><i style="width:${p.progress}%"></i></div><div class="row"><span>${p.progress}% done</span><span>SPI ${spi(p)}%</span><span>${p.owner}</span></div>
+        ${p.status === "Delayed" ? `<div class="alert">⚠ ${tasks[p.id].filter((t) => t.status === "Delayed").length || 1} delayed task(s)</div>` : ""}</div>`).join("") || '<div class="panel">No projects match these filters.</div>'}</div>`;
+  } else if (view === "detail") {
+    const p = projects.find((x) => x.id === sel), T = tasks[p.id];
+    m.innerHTML = `<div class="top"><button class="btn" onclick="go('portfolio')">← Projects</button><h1>P${String(p.id).padStart(2, "0")} · ${p.name}</h1><span class="badge" style="background:${ST[p.status]}22;color:${ST[p.status]}">${p.status}</span>
+        <span style="margin-left:auto"></span>${p.status === "Pending approval" ? `<button class="btn primary" onclick="approve(${p.id})">✔ Approve</button>` : ""}<button class="btn" onclick="hold(${p.id})">⏸ Request hold</button><button class="btn danger" onclick="cancelReq(${p.id})">✖ Request cancellation</button></div>
+      <div class="kpis"><div class="kpi"><span>Progress</span><b>${p.progress}%</b></div><div class="kpi"><span>Planned</span><b>${p.planned}%</b></div><div class="kpi"><span>SPI</span><b style="color:${spi(p) >= 95 ? "var(--ok)" : spi(p) >= 80 ? "var(--warn)" : "var(--bad)"}">${spi(p)}%</b></div><div class="kpi"><span>Owner · sponsor</span><b style="font-size:15px">${p.owner} · ${p.sponsor}</b></div></div>
+      <div class="tabs">${["Milestones","Tasks","Revenue & KPIs","Escalations","Updates","Stakeholders"].map((t) => `<span class="${t === dtab ? "on" : ""}" onclick="dtab='${t}';render()">${t}</span>`).join("")}</div><div id="dt"></div>`;
+    const d = $("#dt");
+    if (dtab === "Milestones") d.innerHTML = `<div class="kanban">${TSTATUS.map((s) => `<div class="col"><h4>${s} · ${T.filter((t) => t.status === s).length}</h4>${T.filter((t) => t.status === s).map((t, i) => `<div class="tk"><b>${t.task}</b><div class="m">${t.milestone} · due ${t.due}</div><div class="m">${t.owner}</div>${s !== "Done" ? `<button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px" onclick="advance(${p.id},'${t.milestone}','${t.task}','${s}')">Move →</button>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
+    else if (dtab === "Tasks") d.innerHTML = `<div class="panel"><table><thead><tr><th>Milestone</th><th>Task</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>${T.map((t) => `<tr><td>${t.milestone}</td><td>${t.task}</td><td>${t.owner}</td><td>${t.due}</td><td>${t.status}</td></tr>`).join("")}</tbody></table></div>`;
+    else if (dtab === "Revenue & KPIs") { d.innerHTML = `<div class="panel"><b>Monthly revenue · target vs actual</b><div style="height:260px;margin-top:10px"><canvas id="rc"></canvas></div></div>`; const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], base = 80 + p.id * 9; chart = new Chart($("#rc"), { type: "bar", data: { labels: M, datasets: [{ label: "Target (K)", data: M.map(() => base), backgroundColor: "#D9C7DC" }, { label: "Actual (K)", data: M.map((x, k) => (k < 10 ? Math.round(base * (0.6 + rnd() * 0.6)) : null)), backgroundColor: "#742774" }] }, options: { maintainAspectRatio: false } }); }
+    else if (dtab === "Escalations") d.innerHTML = `<div class="panel"><table><thead><tr><th>Issue</th><th>Escalated to</th><th>Status</th></tr></thead><tbody><tr><td>Budget approval pending</td><td>Sponsor 1</td><td>Open · daily reminder on</td></tr><tr><td>Vendor delivery slipped</td><td>PMO lead</td><td>Resolved</td></tr></tbody></table><button class="btn" style="margin-top:10px" onclick="toast('Escalation created · e-mail + Teams sent (demo)')">＋ Add escalation</button></div>`;
+    else if (dtab === "Updates") d.innerHTML = `<div class="panel"><table><thead><tr><th>Date</th><th>Level</th><th>Update</th></tr></thead><tbody><tr><td>12 Dec</td><td>Project</td><td>Pilot results presented to the steering committee</td></tr><tr><td>28 Nov</td><td>Milestone</td><td>Build milestone at 80%; testing starts next week</td></tr><tr><td>14 Nov</td><td>Task</td><td>Vendor contract signed</td></tr></tbody></table><button class="btn" style="margin-top:10px" onclick="toast('Update posted · leader notified (demo)')">＋ Add update</button></div>`;
+    else d.innerHTML = `<div class="panel"><table><thead><tr><th>Stakeholder</th><th>Department</th><th>Role</th></tr></thead><tbody><tr><td>${p.sponsor}</td><td>Executive office</td><td>Sponsor</td></tr><tr><td>${p.owner}</td><td>${p.department}</td><td>Project owner</td></tr><tr><td>PMO lead</td><td>Strategy office</td><td>Follow-up</td></tr></tbody></table></div>`;
+  } else if (view === "compliance") {
+    m.innerHTML = `<div class="top"><h1>Compliance Monitor</h1></div><div class="panel"><b>New compliance rule</b><div class="grid2" style="margin:10px 0"><div class="f"><label>Table</label><select id="ctab"><option>Projects</option><option>Tasks</option></select></div><div class="f"><label>Rule name</label><input value="Approved projects without milestones"></div></div>
+      <div id="conds"><div class="cond"><select><option>Approval status</option></select><select><option>equals</option></select><select><option>Approved</option></select><span></span></div><div class="cond"><select><option>Milestones (sub-grid)</option></select><select><option>count equals</option></select><input value="0"><span></span></div></div>
+      <button class="btn" onclick="toast('Add condition: columns, dates, column-vs-column, sub-grid counts (demo)')">＋ Condition</button> <button class="btn primary" onclick="runRule()">▶ Run</button><div id="res" style="margin-top:12px"></div></div>`;
+  } else if (view === "dashboard") {
+    m.innerHTML = `<div class="top"><h1>Monitoring Dashboard</h1></div><div class="panel">The live app embeds the Power BI portfolio report here. <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html" target="_blank">▶ Open the Power BI prototype</a></div>`;
+  } else if (view === "revenue") {
+    m.innerHTML = `<div class="top"><h1>Revenue Management</h1></div><div class="panel"><table><thead><tr><th>Project</th><th>Category</th><th>Target YTD</th><th>Actual YTD</th></tr></thead><tbody>${projects.filter((p) => p.category !== "Non Revenue Generating").map((p) => `<tr><td>${p.name}</td><td>${p.category}</td><td>${(80 + p.id * 9) * 10}K</td><td>${Math.round((80 + p.id * 9) * 10 * (0.7 + rnd() * 0.4))}K</td></tr>`).join("")}</tbody></table></div>`;
+  } else if (view === "spi") {
+    m.innerHTML = `<div class="top"><h1>Weekly SPI</h1></div><div class="panel"><div style="height:300px"><canvas id="sc"></canvas></div></div>`;
+    const W = ["W1","W2","W3","W4","W5","W6","W7","W8"]; chart = new Chart($("#sc"), { type: "line", data: { labels: W, datasets: projects.slice(0, 4).map((p, i) => ({ label: p.name, data: W.map((w, k) => Math.round(70 + k * 3 + rnd() * 20)), borderColor: ["#742774","#2C62A0","#2E7D4F","#B7791F"][i], tension: .35 })) }, options: { maintainAspectRatio: false } });
+  } else {
+    m.innerHTML = `<div class="top"><h1>Setup tables</h1></div><div class="cards">${["Milestones","Escalations","Tasks","Project roles","Updates","Technology milestone templates","Technology task templates"].map((t) => `<div class="pc"><div class="t">${t}</div><div class="m">Standard model-driven view</div></div>`).join("")}</div>`;
+  }
+}
+function openProject(id) { sel = id; dtab = "Milestones"; view = "detail"; render(); window.scrollTo(0, 0); }
+function advance(id, ms, task, s) { const t = tasks[id].find((x) => x.milestone === ms && x.task === task && x.status === s); t.status = TSTATUS[Math.min(3, TSTATUS.indexOf(s) + 1)]; const p = projects.find((x) => x.id === id); const active = tasks[id]; p.progress = Math.round(active.filter((x) => x.status === "Done").length / active.length * 100); render(); }
+function approve(id) { const p = projects.find((x) => x.id === id); p.status = "Not started"; toast("Approved · 'Started project' flow notifies the owner (demo)"); render(); }
+function hold(id) { toast("Hold request sent to approvers (demo)"); }
+function cancelReq(id) { toast("Cancellation request · status Pending → Under review (demo)"); }
+function runRule() { const n = projects.filter((p) => p.status !== "Pending approval" && rnd() < 0.3); $("#res").innerHTML = `<b>${n.length} matching projects</b><table style="margin-top:6px"><tbody>${n.map((p) => `<tr><td>${p.name}</td><td>${p.department}</td><td><button class="btn" onclick="toast('Teams message sent to ${p.owner} (demo)')">Escalate</button></td></tr>`).join("")}</tbody></table>`; }
+// ───────── 4-step wizard ─────────
+const STEPS = ["Basic details","Categorisation","Role assignment","Final review"];
+function openWizard() { wstep = 0; draft = { name: "", department: DEPTS[0], start: "2027-01-10", end: "2027-06-30", category: "Revenue Generating", priority: "High", strategic: "Strategic", owner: "Owner 01", sponsor: "Sponsor 1" }; drawWizard(); $("#wiz").classList.add("open"); }
+function drawWizard() {
+  const b = $("#wizbox"), s = (k) => (draft[k] || "");
+  const body = [
+    `<div class="f"><label>Project name *</label><input id="w_name" value="${s("name")}" placeholder="e.g. Same-day lab booking"></div><div class="grid2"><div class="f"><label>Department</label><select id="w_department">${DEPTS.map((d) => `<option ${d === s("department") ? "selected" : ""}>${d}</option>`).join("")}</select></div><div class="f"><label>Region</label><select><option>Region A</option><option>Region B</option></select></div><div class="f"><label>Baseline start</label><input id="w_start" type="date" value="${s("start")}"></div><div class="f"><label>Baseline end</label><input id="w_end" type="date" value="${s("end")}"></div></div>`,
+    `<div class="grid2"><div class="f"><label>Category</label><select id="w_category">${["Revenue Generating","Cost Saving","Non Revenue Generating"].map((c) => `<option ${c === s("category") ? "selected" : ""}>${c}</option>`).join("")}</select></div><div class="f"><label>Priority</label><select id="w_priority">${["Critical","High","Medium","Low"].map((c) => `<option ${c === s("priority") ? "selected" : ""}>${c}</option>`).join("")}</select></div><div class="f"><label>Strategic type</label><select id="w_strategic"><option>Strategic</option><option>Non Strategic</option></select></div><div class="f"><label>Linked objective</label><select><option>Raise service completion</option><option>Grow outpatient volume</option></select></div></div>`,
+    `<div class="grid2"><div class="f"><label>Project owner</label><select id="w_owner">${[1,2,3,4,5].map((i) => `<option>Owner 0${i}</option>`).join("")}</select></div><div class="f"><label>Sponsor</label><select id="w_sponsor"><option>Sponsor 1</option><option>Sponsor 2</option></select></div><div class="f"><label>PMO follow-up</label><select><option>PMO lead</option></select></div><div class="f"><label>Stakeholders</label><input value="Finance partner, IT partner"></div></div>`,
+    `<table><tbody>${[["Name", s("name") || "(empty)"],["Department", s("department")],["Baseline", s("start") + " → " + s("end")],["Category", s("category")],["Priority", s("priority")],["Owner · sponsor", s("owner") + " · " + s("sponsor")]].map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</tbody></table><p style="color:var(--muted);font-size:12px">Submitting creates the project as <b>Pending approval</b> and triggers the approval flow (e-mail + Teams).</p>`,
+  ][wstep];
+  b.innerHTML = `<h2 style="margin:0">New project</h2><div class="steps">${STEPS.map((t, i) => `<div class="${i === wstep ? "on" : i < wstep ? "done" : ""}">${i + 1}. ${t}</div>`).join("")}</div>${body}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="$('#wiz').classList.remove('open')">Cancel</button>${wstep ? '<button class="btn" onclick="wstep--;drawWizard()">Back</button>' : ""}<button class="btn primary" onclick="wNext()">${wstep === 3 ? "Submit" : "Next"}</button></div>`;
+}
+function wNext() {
+  document.querySelectorAll("#wizbox [id^=w_]").forEach((e) => (draft[e.id.slice(2)] = e.value));
+  if (wstep === 0 && !draft.name.trim()) { toast("Project name is required"); return; }
+  if (wstep < 3) { wstep++; drawWizard(); return; }
+  const id = projects.length + 1; projects.unshift({ id, name: draft.name, category: draft.category, department: draft.department, region: "Region A", priority: draft.priority, status: "Pending approval", progress: 0, planned: 0, owner: draft.owner, sponsor: draft.sponsor, mine: true });
+  tasks[id] = PHASES.map((ph, k) => ({ milestone: `M${k + 1} · ${ph}`, task: "Plan " + ph.toLowerCase(), owner: draft.owner, status: "Not started", due: "TBD" }));
+  $("#wiz").classList.remove("open"); seg = "All"; view = "portfolio"; render(); toast("Project created · approval flow started (demo)");
+}
+try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("theme")) document.documentElement.dataset.theme = h.get("theme"); if (h.get("project")) { sel = +h.get("project"); view = "detail"; } if (h.get("view")) view = h.get("view"); } catch (e) {}
+render();
+</script>
+</body>
+</html>

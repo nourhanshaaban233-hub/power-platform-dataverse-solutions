@@ -18,7 +18,7 @@ End-to-end **Microsoft Power Platform** solutions I designed and built for a mul
 |---|---|---|---|
 | 🎯 | **[Strategy Execution Cycle](strategy-execution-cycle/README.md)** | The full business cycle: themes → objectives → strategies → moves (tactics & POCs) → approvals → projects → governed KPIs → quarterly alignment, on ~40 connected tables | ✅ Published |
 | 🗂️ | **[Strategic Project Management Module](project-management-module/README.md)** | Portfolio intake → approval → milestones and tasks → revenue and KPIs → escalations, with a 25k-line custom app, 22 tables, 13 flows, a compliance rule engine and an embedded Power BI dashboard | ✅ Published |
-| 🏷️ | Organisation Taxonomy app | Web-resource mini-apps for organisation master data | 🔄 Next |
+| 🏷️ | **[Enterprise Taxonomy App](enterprise-taxonomy-app/README.md)** | One governed master-data platform: organisation, clinical, commercial, process and KPI taxonomies, a semantic cube layer synced to a knowledge graph, and data-model governance. ~100 tables, ~40 mini-apps, 8 flows | ✅ Published |
 | 📑 | Report data management app | Model-driven app for the report reference and submission cycle | 🔄 Next |
 | 📱 | Canvas app (SharePoint & Dataverse versions) | The same app on two data sources, compared | 🔄 Next |
 

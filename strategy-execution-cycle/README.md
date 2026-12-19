@@ -51,6 +51,58 @@ flowchart LR
 
 ---
 
+## 📖 A worked example: "Fewer patients lost between the clinic and the lab"
+
+> *An illustrative story with made-up numbers, to show how the cycle feels in practice.*
+
+**The situation.** Leadership notices that many outpatients are ordered a lab test or scan but never complete it, so they lose both care and revenue. They decide to act on it this year.
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart TB
+    S1["① SET DIRECTION<br/>Theme: <b>Patient-centred growth</b><br/>Objective: <i>raise service completion</i>"] --> S2
+    S2["② DESIGN STRATEGY<br/>Outpatient <b>department strategy</b>:<br/>'Close the order-to-completion gap'<br/>KPI: completion rate 78% → 88%"] --> S3
+    S3["③ CASCADE INTO MOVES"] --> T["✅ Tactic<br/>Nurses call patients<br/>with open orders<br/>within 48 h"]
+    S3 --> P["🧪 POC<br/>Same-day lab slot<br/>booked at the clinic desk<br/>(new idea, untested)"]
+    T --> A1["④ APPROVE · tactic<br/>Dept manager ✔ → Finance ✔ →<br/>Regional Ops ✔"]
+    P --> A2["④ APPROVE · POC<br/>Dept manager ✔ → Finance ✔ →<br/>BT/EA design ✔ → PMO ✔ →<br/>pilot in 2 clinics"]
+    A1 --> E1["⑤ EXECUTE<br/>Call-list task created for<br/>the nursing team"]
+    A2 --> E2["⑤ EXECUTE<br/>POC → project request →<br/><b>Project: Clinic Lab Booking</b><br/>Design → Pre-impl → Implementation"]
+    E1 & E2 --> M["⑥ MEASURE<br/>Completion rate by clinic, specialty<br/>and payer · weekly SPI on the project"]
+    M --> R["⑦ REVIEW (Q2 alignment session)<br/>Pilot clinics: 78% → 86% ✅<br/>Other clinics: no change ⚠️ gap"]
+    R --> D["🗒️ Decision log<br/>'Scale the POC to all clinics' →<br/>new move: <b>Scale up</b>"]
+    D -->|next quarter| S3
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class S1,E1 c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class S2,E2 c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class S3,M c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class T,R c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class P,D c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class A1 c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class A2 c6
+```
+
+| Stage | What actually happens | Who |
+|---|---|---|
+| ① Set direction | The *Patient-centred growth* theme gets an objective: *raise service completion*. | Executive team |
+| ② Design strategy | Outpatients writes a department strategy with one strategy KPI (completion rate 78% → 88%). It passes the **design check**, is submitted, reviewed and **locked**. | Outpatient head + SMO |
+| ③ Cascade | Two moves: a **tactic** they know works (follow-up calls) and a **POC** they must test (same-day lab booking at the clinic desk). | Strategy owner |
+| ④ Approve | The tactic goes through Manager → Finance → Regional Ops. The POC also gets a **BT/EA design review**, because it needs a booking-system change, then the PMO turns it into a pilot. | Approvers |
+| ⑤ Execute | The POC becomes a **project request**, then a project with a charter, baseline dates, phases and tasks. Delivery runs in Azure DevOps and progress syncs back. | PMO + project team |
+| ⑥ Measure | The KPI is already live (it passed BI review), so results show weekly by clinic, specialty and payer. | KPI owner + BI |
+| ⑦ Review | In the Q2 alignment session the KPI line reads *"gap remaining"*: the pilot works, but it covers only 2 clinics. The decision is logged: **scale up**. | SMO + leadership |
+| 🔁 Loop | A new *Scale up* move is added to the same strategy, and the cycle continues. | — |
+
+**Why it works:** nothing jumped a step. The untested idea was piloted before money went into a group-wide rollout, the number was trusted because the KPI was governed, and the decision to scale is recorded with its evidence.
+
+---
+
 ## The strategy pyramid
 
 Every task can be traced up to the reason it exists, and every theme down to the work delivering it.

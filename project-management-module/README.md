@@ -10,6 +10,8 @@
 
 > **Work project, published as a sanitised case study.** Architecture, data model, logic and automation are real. Environment addresses, IDs, people and all business data were removed.
 
+🎯 **Where it fits:** this module is the *Execute* stage of the full **[Strategy Execution Cycle](../strategy-execution-cycle/README.md)** (themes → strategies → moves → projects → KPIs → quarterly review).
+
 📚 **Deep dives:** [Data model](docs/data-model.md) · [Automation flows](docs/automation-flows.md) · [Compliance Monitor](docs/compliance-monitor.md) · [Core logic excerpts](src/core-logic-excerpts.js)
 
 ---

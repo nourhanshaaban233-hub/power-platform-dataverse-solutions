@@ -1,13 +1,21 @@
-# 🎯 Strategy Execution Cycle · From Vision to Results
+# 🎯 Strategy Execution Cycle: From Vision to Results
 
-**How a multi-entity healthcare group turns a yearly strategy into approved moves, pilots and projects, measures them with governed KPIs, and reviews them every quarter.** The full cycle runs on one Dataverse platform I designed end to end, and every step is a record with an owner, a status and an audit trail.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Seven steps, each with an owner and a status. Seven steps: direction, strategy, moves, approve, projects, KPIs and review. The review leads back to the first step every quarter. ~40 connected tables. 5 approval checkpoints.">
+</picture>
 
-![Business](https://img.shields.io/badge/Focus-Business%20process-0A7D70)
-![Dataverse](https://img.shields.io/badge/Dataverse-≈40%20connected%20tables-0B556A)
-![Governance](https://img.shields.io/badge/Governance-5%20checkpoints-5A48C2)
-![Cycle](https://img.shields.io/badge/Review-Quarterly-E07A5F)
+How a healthcare group turns a yearly strategy into approved projects, measures them, and reviews them every quarter.
 
-> This page explains the **business** cycle. The technical build of the execution stage is in the **[Strategic Project Management Module](../project-management-module/README.md)**. Sanitised case study: no business data, names or environment details.
+- **Problem:** A strategy often stays in a slide deck: nobody can see which work delivers it, or whether it worked.
+- **What I did:** Designed the full cycle on one platform with about 40 connected tables. Each step has an owner, a status and a history.
+- **Result:** Any task can be traced up to the goal behind it, and every goal down to the work that delivers it.
+
+**[Read a worked example](#-a-worked-example-fewer-patients-lost-between-the-clinic-and-the-lab)** · **[See the project app](../project-management-module/README.md)**
+
+*Dataverse, Power Apps, Power Automate, Power BI · Business process design*
+
+> **Work project.** The logic and structure are real. Company names, addresses, people and data were removed.
 
 ---
 
@@ -48,8 +56,6 @@ flowchart LR
 | ⑤ Execute | *Is the work planned, owned and on schedule?* | Project owners and PMO |
 | ⑥ Measure | *Are the KPIs moving, against which target and why?* | KPI owners, BI team, Planning & Monitoring |
 | ⑦ Review & align | *Is every KPI covered by a move? What do we change next quarter?* | SMO with leadership |
-
----
 
 ## 📖 A worked example: "Fewer patients lost between the clinic and the lab"
 
@@ -101,8 +107,6 @@ flowchart TB
 
 **Why it works:** nothing jumped a step. The untested idea was piloted before money went into a group-wide rollout, the number was trusted because the KPI was governed, and the decision to scale is recorded with its evidence.
 
----
-
 ## The strategy pyramid
 
 Every task can be traced up to the reason it exists, and every theme down to the work delivering it.
@@ -135,8 +139,6 @@ flowchart TB
     classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
     class PO c6
 ```
-
----
 
 ## Stage by stage
 
@@ -334,8 +336,6 @@ flowchart LR
 
 Each session checks, **KPI by KPI**, whether the current moves really cover the target, both operationally and at service level. Gaps become decisions, decisions update the strategy, and the cycle starts again.
 
----
-
 ## The data behind the cycle
 
 About 40 connected tables, simplified:
@@ -378,8 +378,6 @@ erDiagram
 | Execution | Project Request · Projects · Project Classification · Family / Domain · Project Epic · Phase Progress · Milestones · Tasks · Updates · Escalations · Stakeholders · Project Gaps |
 | Measurement | KPIs · KPI Assignment · Planning & Monitoring · KPI Achievement Breakdown · Platform · Weekly SPI · User Achievement · Gap Analysis |
 | Review | Alignment Session · Alignment Line · Alignment Stakeholder |
-
----
 
 ## What this gives the business
 

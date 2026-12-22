@@ -1,18 +1,23 @@
 # 🗂️ Strategic Project Management Module
 
-**One place to run the organisation's whole project portfolio**, from the idea to approval, milestones, tasks, revenue, escalations and executive reporting. This end-to-end **Power Platform** solution covers the Dataverse data model, a custom single-page app inside a model-driven app, 13 Power Automate flows, a no-code compliance engine and an embedded Power BI monitoring dashboard.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="From the first idea to approval, tasks and results. One project open in the app, with its details and milestones on a board. 22 database tables. 13 automated flows.">
+</picture>
 
-![Power Apps](https://img.shields.io/badge/Power%20Apps-Model--driven%20%2B%20web%20resources-742774?logo=powerapps&logoColor=white)
-![Dataverse](https://img.shields.io/badge/Dataverse-22%20tables-0B556A)
-![Power Automate](https://img.shields.io/badge/Power%20Automate-13%20flows-0066FF?logo=powerautomate&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power%20BI-embedded%20dashboard-F2C811?logo=powerbi&logoColor=black)
-![JavaScript](https://img.shields.io/badge/JavaScript-25k%20lines%20SPA-F7DF1E?logo=javascript&logoColor=black)
+One app to run every strategic project, from the first idea to approval, tasks, income and results.
 
-> **Work project, published as a sanitised case study.** Architecture, data model, logic and automation are real. Environment addresses, IDs, people and all business data were removed.
+- **Problem:** Projects lived in spreadsheets and emails. Leaders could not see what was late, what was blocked or what it would earn.
+- **What I did:** Designed the 22-table database, a custom app of about 25,000 lines, 13 automated flows and a Power BI dashboard inside it.
+- **Result:** Every project now has one record with its strategy, owner, progress and expected value, and late updates are flagged automatically.
 
-🎯 **Where it fits:** this module is the *Execute* stage of the full **[Strategy Execution Cycle](../strategy-execution-cycle/README.md)** (themes → strategies → moves → projects → KPIs → quarterly review).
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html)** · **[Data model](docs/data-model.md)** · **[Automated flows](docs/automation-flows.md)** · **[Compliance rules](docs/compliance-monitor.md)** · **[Code samples](src/core-logic-excerpts.js)**
 
-📚 **Deep dives:** [Data model](docs/data-model.md) · [Automation flows](docs/automation-flows.md) · [Compliance Monitor](docs/compliance-monitor.md) · [Core logic excerpts](src/core-logic-excerpts.js)
+*Power Apps, Dataverse, Power Automate, Power BI, JavaScript · Part of the [strategy cycle](../strategy-execution-cycle/README.md)*
+
+> **Work project.** The logic and structure are real. Company names, addresses, people and data were removed.
+
+---
 
 ## 🖥️ Interactive prototype
 
@@ -22,8 +27,6 @@
   <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html"><img src="prototype-portfolio.png" width="49%" alt="Project portfolio view"></a>
   <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html#project=1"><img src="prototype-project.png" width="49%" alt="Project detail with milestone Kanban"></a>
 </p>
-
----
 
 ## The business problem
 

@@ -1,15 +1,23 @@
-# 🏷️ Enterprise Taxonomy App · One Source of Truth for "What Things Are Called"
+# 🏷️ Enterprise Taxonomy App: One Official Name for Everything
 
-**Every system in a hospital group names the same things differently.** A department in HR, a cost centre in finance, a clinic in the HMIS and a site in SharePoint can all be one real unit under four names. This app is the **master-data platform** that fixes that. It holds one governed taxonomy for the **organisation, clinical services, processes, KPIs, analytics measures and the data model itself**, and every change goes through a review workflow.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Departments, clinics, processes and KPIs in one list. Organisation tree with regions, hospitals and departments, next to the details of the selected unit. ~100 database tables. ~40 small apps inside.">
+</picture>
 
-![Dataverse](https://img.shields.io/badge/Dataverse-~100%20tables-0B556A)
-![Web resources](https://img.shields.io/badge/Mini--apps-~40%20web%20resources-742774)
-![Power Automate](https://img.shields.io/badge/Power%20Automate-8%20flows-0066FF?logo=powerautomate&logoColor=white)
-![Teams](https://img.shields.io/badge/Teams-adaptive%20cards-6264A7?logo=microsoftteams&logoColor=white)
+In a hospital group, the same department can have four different names in four systems. This app keeps one official list for departments, clinics, processes and KPIs.
 
-> **Work project, published as a sanitised case study.** Structure, workflow and logic are real; organisation names, environment details, people and all business data were removed.
+- **Problem:** When names do not match, reports disagree and a reorganisation breaks dashboards and access rights.
+- **What I did:** Built the list on about 100 connected tables with about 40 small apps, and an approval path for every change.
+- **Result:** One record and one code per unit, with start and end dates. Every change is requested, reviewed and announced.
 
-📚 **Deep dive:** [Change-request & approval workflow](docs/change-request-workflow.md)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html)** · **[How a change gets approved](docs/change-request-workflow.md)**
+
+*Dataverse, Power Apps, JavaScript, Power Automate, Teams*
+
+> **Work project.** The logic and structure are real. Company names, addresses, people and data were removed.
+
+---
 
 ## 🖥️ Interactive prototype
 
@@ -19,8 +27,6 @@
   <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Organisation%20tree&node=5"><img src="prototype-tree.png" width="49%" alt="Organisation tree with node view"></a>
   <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Governance"><img src="prototype-governance.png" width="49%" alt="Governance tab with approval steppers"></a>
 </p>
-
----
 
 ## Why it matters
 
@@ -116,8 +122,6 @@ flowchart LR
     style AUTO fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
 ```
 
----
-
 ## 🏢 Organisation, clinical and commercial trees (OrgMaster)
 
 The **OrgMaster** mini-app (~1.4 MB, 330 functions) shows the organisation as browsable trees, with filters, a node view, a relationship guide and an ERD:
@@ -192,8 +196,6 @@ stateDiagram-v2
 - **Everyone is informed** by Teams adaptive cards to the review groups, the requester, and on implementation.
 
 Full detail: **[docs/change-request-workflow.md](docs/change-request-workflow.md)**
-
----
 
 ## ⚙️ Process & KPI taxonomy
 
@@ -307,8 +309,6 @@ flowchart LR
 ## 📖 Business & solution dictionary
 
 A shared glossary of business terms grouped by **cluster, channel and team**, with **value streams**, discussion topics and the data model of each solution module, plus export and import templates. New joiners and developers read the same definitions.
-
----
 
 ## What this gives the business
 

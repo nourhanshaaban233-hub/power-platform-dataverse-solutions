@@ -1,14 +1,21 @@
-# ⚡ Power Platform & Dataverse Solutions
+# ⚡ Power Platform and Dataverse Solutions
 
-End-to-end **Microsoft Power Platform** solutions I designed and built for a multi-entity healthcare group: Dataverse data models, model-driven apps extended with custom JavaScript web resources, canvas apps, Power Automate flows and embedded Power BI.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
+  <img src="assets/overview-light.svg" width="100%" alt="Business apps that share one governed database. Project app with a menu, totals and a card for each project. 3 connected solutions. 2 live demos to try.">
+</picture>
 
-![Power Apps](https://img.shields.io/badge/Power%20Apps-742774?logo=powerapps&logoColor=white)
-![Dataverse](https://img.shields.io/badge/Dataverse-0B556A)
-![Power Automate](https://img.shields.io/badge/Power%20Automate-0066FF?logo=powerautomate&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
-![JavaScript](https://img.shields.io/badge/Web%20resources-JavaScript-F7DF1E?logo=javascript&logoColor=black)
+Three business apps I designed and built for a healthcare group. Together they take a yearly strategy down to projects, tasks and results.
 
-> **Sanitised case studies.** Logic, models and automation are real; environment addresses, IDs, people and business data were removed.
+- **Problem:** Projects lived in spreadsheets and emails, and each system had its own name for the same department.
+- **What I did:** Designed the shared database, built the apps on top of it, and automated approvals and reminders.
+- **Result:** One connected system: every project links to the strategy behind it, and every department has one official name.
+
+**[▶ Try the project app](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/project-management-module/prototype.html)** · **[▶ Try the names app](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html)** · [See the strategy cycle](strategy-execution-cycle)
+
+*Power Apps, Dataverse, Power Automate, Power BI, JavaScript*
+
+> **Work project.** The logic and structure are real. Company names, addresses, people and data were removed.
 
 ---
 
@@ -60,4 +67,4 @@ flowchart LR
 
 ---
 
-**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221) · [All projects](https://github.com/nourhanshaaban233-hub)
+**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221) · [More projects](https://github.com/nourhanshaaban233-hub)

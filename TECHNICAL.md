@@ -1,6 +1,6 @@
 # How the Power Platform solutions work inside
 
-This guide ties the three solutions together: the tables, the apps, the automatic flows and the rules between them. There is no code here, only diagrams and tables.
+This guide ties the solutions together: the tables, the apps, the automatic flows and the rules between them. There is no code here, only diagrams and tables.
 
 [Back to the project](README.md)
 
@@ -173,7 +173,11 @@ flowchart TB
 
 Old names are not deleted. They get an end date, so old reports still work. [See the details](enterprise-taxonomy-app/docs/change-request-workflow.md).
 
-## 8. Technology and functions
+## 8. SharePoint tracker
+
+The tracker has its own guide: tables, progress in points, the dashboard, the bulk update, the change log and the Python scripts. [Open the tracker guide](sharepoint-revamp-tracker/TECHNICAL.md).
+
+## 9. Technology and functions
 
 | Library | Functions | Used here for |
 |---|---|---|
@@ -183,7 +187,7 @@ Old names are not deleted. They get an end date, so old reports still work. [See
 | Project app | `calculateAverageTaskProgress` `getMilestoneStatus` `getDependentTaskStartDateError` | Progress, status and date rule |
 | Project app | `canCurrentUserEditTask` `getProjectAccessFilterExpression` | Who can edit and see |
 
-## 9. Limits
+## 10. Limits
 
 - The browser checks are only for comfort. The security roles in Dataverse are the real protection.
 - The flow for planned progress runs every 5 minutes for all projects. With many more projects, it should run only for changed ones.

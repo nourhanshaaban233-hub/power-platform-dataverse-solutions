@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharePoint Revamp Tracker · Demo</title>
+<meta name="description" content="Live demo of a Dataverse tracker: dashboard, bulk update, weekly report, channel checklists, workload, projects and rules. Sample data only.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap">
+<link rel="stylesheet" href="app/tracker.css">
+<link rel="stylesheet" href="app/demo.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<div class="demobar"><p><b>Demo with sample data.</b> <span>Open the dashboard, change many activities at once, then undo it.</span></p><button type="button" id="tour">▶ Guided tour</button><a href="https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/sharepoint-revamp-tracker">About this project</a></div>
+<div class="shell" style="display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;background:var(--bg)">
+  <aside class="side" style="position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:#fff;padding:22px 14px 28px;display:flex;flex-direction:column">
+    <div style="padding:0 12px 18px;border-bottom:1px solid var(--line);margin-bottom:4px">
+      <div style="font-family:'IBM Plex Serif',Georgia,serif;font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.01em">SharePoint Revamp</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Governance tracker</div>
+      <div id="buildStamp" style="font-size:10px;color:var(--muted);margin-top:3px;opacity:.85">Bluewater Health</div>
+      <div style="display:inline-block;margin-top:10px;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--fold-bg);color:var(--fold);border:1px solid #f0dfbc">Demo · Sample data</div>
+    </div>
+    <div class="navgrp" style="margin-top:16px">Monitor</div>
+    <button class="navitem" data-pane="pane-dash" aria-current="true">Overview</button>
+    <button class="navitem" data-pane="pane-weekly">Weekly report</button>
+    <button class="navitem" data-pane="pane-work">Channel workbench</button>
+    <button class="navitem" data-pane="pane-assignee">By assignee</button>
+    <div class="navgrp">Deliver</div>
+    <button class="navitem" data-pane="pane-proj">Projects &amp; tools</button>
+    <div class="navgrp">Define once</div>
+    <button class="navitem" data-pane="pane-master">Checklist master</button>
+    <button class="navitem" data-pane="pane-rules">Project rules</button>
+    <div style="flex:1;min-height:24px"></div>
+    <div style="padding:14px 12px 0;border-top:1px solid var(--line);font-size:11px;color:var(--faint);line-height:1.6">
+      Cluster › Team › Channel.<br>One checklist per channel, one master list behind all of them.
+    </div>
+  </aside>
+  <main style="min-width:0">
+    <header style="position:sticky;top:0;z-index:40;background:rgba(248,248,245,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div id="estateLine" style="font-size:12.5px;color:var(--muted)">Loading the estate…</div>
+      <div class="dvsync"><button type="button" class="b" id="btnRefresh" title="Read everything again from Dataverse. Keeps the channel, filters and open cards.">&#8635; Refresh data</button>
+        <span id="dvSyncAt" aria-live="polite"></span></div>
+      <div style="flex:1"></div>
+          <button class="b" id="btnExport">Export tracker (CSV)</button>
+      <button class="b pri" id="btnSyncAll" title="Find channels with no checklist, or missing items, and create only what is absent">Sync checklists</button>
+    </header>
+    <div style="padding:26px 28px 90px;max-width:1640px">
+      <section id="pane-dash" data-pane-panel="true">
+        <div class="pgh">
+          <h2>Overview</h2>
+          <p>Where the revamp stands. Each measure appears once: the two headline numbers,
+             the cuts that explain them, the tools, then who is carrying the work.</p>
+        </div>
+        <div class="card" id="ovWeekCard" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Deliverables in the period</h3>
+          <div class="hint" style="margin-top:0">The Weekly report&rsquo;s table: what was <b>delivered</b> and what is <b>due</b>,
+            channel activities and project steps together. The period and filters here are your own and are remembered on this browser.</div>
+          <div id="ovWkPick" class="wpk"></div>
+          <div id="ovWkFilter" class="wkf" role="group" aria-label="Filter by status"></div>
+          <div class="scroll wk-scroll" style="margin-top:10px"><table id="ovWkTbl" class="wk"></table></div>
+        </div>
+        <div class="card" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Blockers and bottlenecks</h3>
+          <div class="hint" style="margin-top:0">Every open item that is blocked, waiting on another step, or carrying a blocker note &mdash;
+            whatever its due date. A blocker that holds several items is a bottleneck.</div>
+          <div id="ovBlkTop"></div>
+          <div id="ovBlkFilter" class="wkf" role="group" aria-label="Filter blockers"></div>
+          <div class="scroll wk-scroll" style="margin-top:10px"><table id="ovBlkTbl" class="wk"></table></div>
+        </div>
+        <div class="split">
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Delivery at a glance</h3>
+            <div class="hint" style="margin-top:0"><b>Channel development</b> is the work repeated on every
+              channel, scored by weight. <b>Projects &amp; tools</b> is the one-off delivery those channels
+              depend on, scored by steps completed. Shown separately on purpose &mdash; averaging them would
+              hide a stalled tool behind healthy rollout, or the reverse.</div>
+            <div id="ovDelivery" style="margin-top:16px"></div></div>
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Where the work stands</h3>
+            <div class="hint" style="margin-top:0">Every channel activity in scope, by status.</div>
+            <div id="ovStatus" style="margin-top:16px"></div>
+            <div id="ovScope" class="minirow" style="margin-top:14px"></div>
+            <div class="hint" id="ovStatusNote"></div></div>
+        </div>
+        <div class="split">
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Progress by cluster</h3>
+            <div class="scroll"><table id="clusTbl"></table></div></div>
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Progress by workstream</h3>
+            <div class="scroll"><table id="phaseTbl"></table></div></div>
+        </div>
+        <div class="card" style="margin-bottom:var(--gap)"><h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Projects &amp; tools progress</h3>
+          <div class="hint" style="margin-top:0">One-off delivery. A tool that is behind holds up every
+            channel activity that depends on it.</div>
+          <div id="ovProjChart" style="margin-top:16px"></div></div>
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Everyone's workload</h3>
+          <div class="hint" style="margin-top:0">Everything one person holds, across <b>both tracks</b>.
+            Channel work is scored by weight; project steps by count. The two stay in separate
+            columns &mdash; there is no exchange rate between a weighted point and a step.
+            <b>Overdue</b> counts both.</div>
+          <div class="row" style="margin-top:14px">
+          <input type="search" id="ovAssQ" placeholder="Filter by name or email&hellip;"
+                 style="flex:1;min-width:240px">
+          <select id="ovAssFilter" style="min-width:200px">
+            <option value="">Everyone</option>
+            <option value="open">Has open work</option>
+            <option value="overdue">Has something overdue</option>
+            <option value="unassigned">Unassigned work only</option>
+          </select>
+          <span class="hint" id="ovAssCount" style="margin:0"></span>
+          </div>
+          <div class="scroll" style="margin-top:14px"><table id="ovAssTbl"></table></div>
+        </div>
+      </section>
+      <section id="pane-weekly" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>Weekly report</h2>
+          <p>What we are delivering in the window, what is stuck, and how the number moved.
+             Each deliverable shows where it stood at the start of the window beside where it
+             stands now, so the table reads as an update rather than a list.</p>
+        </div>
+        <div class="card" style="margin-bottom:var(--gap);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="b pri" id="btnWeekExport">Export weekly report (CSV)</button>
+          <span class="hint" style="margin:0">One file, five sections &mdash; delivered, committed, blockers,
+            needs attention and the snapshot trend &mdash; with the report date in the filename so successive weeks stay comparable.</span>
+        </div>
+        <div id="statusFix" hidden></div>
+        <div class="card" id="weekCard" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Weekly deliverables</h3>
+          <div class="hint" style="margin-top:0">What was <b>delivered</b> and what is <b>due</b> in the period &mdash; channel
+            activities and project steps together. <b>Delivered</b> counts from the actual end date; <b>was</b> is the status at the start of the period.</div>
+          <div id="weekPick" class="wpk"></div>
+          <div id="weekStats" hidden></div>
+          <div id="weekSum"></div>
+          <div id="weekFilter" class="wkf" role="group" aria-label="Filter by status"></div>
+          <div class="scroll wk-scroll" style="margin-top:10px"><table id="weekTbl" class="wk"></table></div>
+        </div>
+        <div class="card" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Blockers and bottlenecks</h3>
+          <div class="hint" style="margin-top:0">Every open channel activity and project step that is blocked,
+            waiting on another step, or carrying a blocker note &mdash; <b>whatever its due date</b>, so nothing
+            stuck is hidden because it falls outside the window.</div>
+          <div id="blkStats" class="stats" style="margin:14px 0 0"></div>
+          <div id="blkTop"></div>
+          <div id="blkFilter" class="wkf" role="group" aria-label="Filter blockers"></div>
+          <div class="scroll" style="margin-top:12px;max-height:460px"><table id="blkTbl" class="wk"></table></div>
+        </div>
+        <div class="card" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Needs attention &mdash; overdue, blocked, unassigned or undated</h3>
+          <div class="stats" id="riskStats" style="margin-bottom:6px"></div>
+          <div class="hint" id="riskNote" style="margin:0 0 14px"></div>
+          <div class="scroll" style="max-height:420px"><table id="riskTbl"></table></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Progress snapshot</h3>
+          <div class="hint" style="margin-top:0"><b>Progress over time.</b> The tracker writes one row per
+            scope on first load of each day &mdash; portfolio, cluster, team and project daily, each channel
+            weekly &mdash; so these figures are fixed at the moment they were taken. Everything else on this
+            page recalculates live; only this can tell you whether a number went down.</div>
+          <div id="snapChart" style="margin:18px 0"></div>
+          <div class="scroll"><table id="snapTbl"></table></div>
+        </div>
+      </section>
+      <section id="pane-work" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>Channel workbench</h2>
+          <p>Pick a channel on the left, work its checklist on the right. Wording, weight and owner title are read from the master; who, when and any blocker are yours.</p>
+          <div class="pgh-act"><button class="b pri" data-bulk-assign>Bulk assign&hellip;</button>
+            <button class="b" data-bulk-edit>Bulk update dates &amp; status&hellip;</button>
+            <span class="hint" style="margin:0">Many activities at once &mdash; across the teams and channels you choose.</span></div>
+        </div>
+        <div class="wb" style="display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:var(--gap);align-items:start">
+          <div class="card" style="position:sticky;top:88px">
+            <input type="search" id="q" placeholder="Search channel, team or cluster…" style="width:100%">
+            <div class="wbf">
+              <label><span>Type</span><select id="fType"><option value="">All</option><option>Standard</option><option>Private</option><option>Shared</option></select></label>
+              <label><span>Action</span><select id="fAct"><option value="">All</option><option value="Add">New</option><option value="Keep">Keep</option></select></label>
+              <label><span>Progress</span><select id="fProg"><option value="">All</option><option value="none">Not started</option><option value="mid">In progress</option><option value="done">Complete</option><option value="late">Has overdue</option><option value="unassigned">Has unassigned</option></select></label>
+              <label><span>Cluster</span><select id="fCl"><option value="">All</option></select></label>
+            </div>
+            <div class="wbf-sum"><span id="fCount"></span><button type="button" class="linkb" id="fClear" hidden>Clear filters</button></div>
+            <div style="display:flex;gap:6px;margin:10px 0 12px">
+              <button class="b" id="btnExpandAll" style="flex:1;padding:6px 8px;font-size:11.5px">Expand all</button>
+              <button class="b" id="btnCollapseAll" style="flex:1;padding:6px 8px;font-size:11.5px">Collapse all</button>
+            </div>
+            <div class="treebox" id="tree"></div>
+          </div>
+          <div id="detail"></div>
+        </div>
+      </section>
+      <section id="pane-assignee" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>By assignee</h2>
+          <p>The same rows, pivoted by person.</p>
+          <div class="pgh-act"><button class="b pri" data-bulk-assign>Bulk assign&hellip;</button>
+            <button class="b" data-bulk-edit>Bulk update dates &amp; status&hellip;</button>
+            <span class="hint" style="margin:0">Many activities at once &mdash; across the teams and channels you choose.</span></div>
+        </div>
+        <div class="note"><b>The same rows, pivoted by person.</b> Progress per assignee is the weight they have closed over the weight they hold —
+        so someone carrying one 30-point migration is not flattered by ten 2.5-point tasks.</div>
+        <div class="card" id="assSlotCard" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Team schedule &mdash; who has which Team, when</h3>
+          <div class="hint" style="margin-top:0">One column per baseline window (Start &rarr; Due), one row per person,
+            listing the <b>Teams</b> they hold in that window. Built live from open activities that have both dates and
+            are not yet past due, so it moves when the dates move.</div>
+          <div class="scroll" style="margin-top:14px"><table id="assSlotTbl"></table></div>
+        </div>
+        <div class="card" id="myCard" style="margin-bottom:var(--gap)">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">My report &mdash; what one person did, in one period</h3>
+          <div class="hint" style="margin-top:0">Channel checklist items and project steps together, for a single
+            assignee. Pick what the dates should mean: <b>Finished</b> reads Actual end and answers &ldquo;what did
+            I complete&rdquo;; <b>Started</b> reads Actual start; <b>Scheduled</b> reads the due date and answers
+            &ldquo;what was I supposed to deliver&rdquo;. Export it for a timesheet or a status return.</div>
+          <div class="row" style="margin-top:14px">
+            <div style="min-width:220px"><label class="fl">Person</label>
+              <select id="myWho" style="width:100%"></select></div>
+            <div><label class="fl">Dates mean</label>
+              <select id="myBasis" style="width:100%">
+                <option value="end" selected="selected">Finished (actual end)</option>
+                <option value="start">Started (actual start)</option>
+                <option value="due">Scheduled (due date)</option>
+              </select></div>
+            <div><label class="fl">Period</label>
+              <select id="myPeriod" style="width:100%">
+                <option value="day">A day</option>
+                <option value="week" selected="selected">A week</option>
+                <option value="month">A month</option>
+                <option value="range">Custom range</option>
+              </select></div>
+            <div><label class="fl">From</label><input type="date" id="myFrom"></div>
+            <div><label class="fl">To</label><input type="date" id="myTo"></div>
+            <div class="act"><button class="b pri" id="myExport">Export CSV</button></div>
+          </div>
+          <div class="hint" id="myWindow" style="margin:10px 0 0"></div>
+          <div class="stats" id="myStats" style="margin:14px 0 0"></div>
+          <div class="scroll" style="margin-top:14px;max-height:460px"><table id="myTbl"></table></div>
+        </div>
+        <div class="card" id="distCard" style="margin-bottom:var(--gap)">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+            <h3 style="font-size:14px;font-weight:600;margin:0">Team distribution</h3>
+            <span style="flex:1"></span>
+            <span class="seg" id="distToggle" role="group" aria-label="Team distribution view">
+              <button type="button" data-dist="senior" aria-pressed="true">By senior</button>
+              <button type="button" data-dist="person" aria-pressed="false">By person</button>
+            </span>
+          </div>
+          <div class="hint" style="margin-top:0">Who covers which department, and the module each person owns.
+            Progress is built from the work <b>assigned to each person</b>, matched by work email: every
+            <b>team &ndash; channel</b> and every <b>project</b> they hold, each with its own progress, rolled up
+            per team, per person and per senior. Channel progress is weighted points; tools progress is steps
+            completed. The two are shown side by side and never averaged into one figure.</div>
+          <div class="stats" id="distStats" style="margin:14px 0 0"></div>
+          <div id="distBody" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:4px">Everyone's workload</h3>
+          <div class="hint" style="margin-top:0">Everything one person holds, across <b>both tracks</b>.
+            <b>Channel progress</b> is weighted, so one heavy migration counts for more than ten light activities;
+            <b>Project progress</b> is steps completed. They stay in separate columns &mdash; there is no exchange
+            rate between a weighted point and a step. <b>Overdue</b> counts both.</div>
+          <div class="row" style="margin-top:14px">
+          <input type="search" id="assQ" placeholder="Filter by name or email&hellip;"
+                 style="flex:1;min-width:240px">
+          <select id="assFilter" style="min-width:200px">
+            <option value="">Everyone</option>
+            <option value="open">Has open work</option>
+            <option value="overdue">Has something overdue</option>
+            <option value="unassigned">Unassigned work only</option>
+          </select>
+          <span class="hint" id="assCount" style="margin:0"></span>
+          </div>
+          <div class="scroll" style="margin-top:14px"><table id="assTbl"></table></div>
+        </div>
+      </section>
+      <section id="pane-proj" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>Projects &amp; tools</h2>
+          <p>Built once, depended on by every channel &mdash; the uploader, the guide, the navigation
+             bar, the term store. Never instantiated per channel, which is why a step here can simply
+             be edited or deleted.</p>
+        </div>
+        <div class="stats" id="projKpis"></div>
+        <div class="newbox">
+          <div class="nh"><h3>Add a project or tool</h3>
+            <span class="sub">one-off delivery, not instantiated per channel</span></div>
+          <div style="display:grid;grid-template-columns:1.6fr .6fr 1.2fr;gap:12px;margin-top:14px">
+            <div><label class="fl">Name</label><input id="npName" placeholder="e.g. Records Retention Tool" style="width:100%"></div>
+            <div><label class="fl">WBS workstream</label><input id="npWs" readonly title="Assigned automatically as the next free workstream number" style="width:100%;background:#f1f3f0;color:var(--muted)"></div>
+            <div><label class="fl">Owner &mdash; tick one or more</label><div id="npOwner" class="ownbox"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:9px;align-items:end">
+            <div><label class="fl">Description</label><input id="npDesc" placeholder="What it delivers and why channels depend on it" style="width:100%"></div>
+            <div><button class="b pri" id="btnAddProj">Create project</button></div>
+          </div>
+        </div>
+        <div class="split">
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Progress by project</h3>
+            <div id="projChart"></div></div>
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Step status mix</h3>
+            <div id="projStatusChart"></div>
+            <div class="hint">Blocked and Not Started are the two that need a name against them.</div></div>
+        </div>
+        <div class="split" style="margin-top:var(--gap)">
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Steps by responsible</h3>
+            <div class="scroll"><table id="projOwnerTbl"></table></div></div>
+          <div class="card"><h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Schedule health</h3>
+            <div id="projSchedChart"></div>
+            <div class="hint">A step with no due date cannot be late, which is exactly why it is worth counting.</div></div>
+        </div>
+        <div id="projAnalysis"></div>
+        <div id="projList" style="margin-top:var(--gap)"></div>
+      </section>
+      <section id="pane-master" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>Checklist master</h2>
+          <p>One master list, not one copy for each channel. Edit here and every generated checklist reads the change.</p>
+        </div>
+        <div class="note"><b>Checklist master.</b> This is the single master list of per-channel activities.
+        Each activity&rsquo;s name, description, deliverable, owner title and weight are maintained here only.
+        Every channel&rsquo;s checklist entry references these records by lookup; wording therefore cannot diverge
+        between channels, and any change made here applies immediately to every generated checklist. For the same
+        reason these fields are read-only in the channel workbench.<br><br>
+        <b>Scope.</b> The list contains only those activities from the approved WBS that are performed once for every
+        channel. One-off deliverables &mdash; standards, matrices, inventories and tool builds &mdash; are maintained
+        under <b>Projects &amp; tools</b>, as recording them here would duplicate a single piece of work across every
+        channel.<br><br>
+        <b>Weighting.</b> Weights are entered directly and are not derived from durations. No automatic rescaling is
+        applied when an activity is added or amended; the indicator beneath the table shows whether the active weights
+        total 100. Progress is calculated as earned points divided by applicable points, so reported percentages remain
+        accurate even where the total differs from 100. The target of 100 is a governance control rather than an
+        enforced constraint.<br><br>
+        <b>Retiring and deleting.</b> Retiring an activity removes it from the active scope while preserving every entry
+        and its history; the action is reversible and restores the activity at its previous weight. Deleting an activity
+        permanently removes it together with its entries on every channel, and cannot be undone. Both actions require
+        confirmation and state the exact number of records affected.</div>
+        <div class="newbox">
+          <div class="nh"><h3>Add a new checklist item</h3>
+            <span class="sub">written once here, cascaded to every channel</span></div>
+          <div style="display:grid;grid-template-columns:2fr 1.2fr 1.5fr .8fr;gap:12px;align-items:end;margin-top:14px">
+            <div><label class="fl">Item name</label><input id="niName" placeholder="e.g. Apply retention label to the migrated library" style="width:100%"></div>
+            <div><label class="fl">WBS workstream</label><select id="niPhase" style="width:100%"></select></div>
+            <div><label class="fl">Owner title — one only</label><select id="niRole" style="width:100%"></select></div>
+            <div><label class="fl">Weight (of 100)</label><input id="niWeight" type="number" placeholder="5" min="0.1" max="100" step="0.5" style="width:100%"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2.2fr 1.5fr auto;gap:11px;align-items:end;margin-top:11px">
+            <div><label class="fl">Description — what this item actually asks the owner to do</label>
+              <input id="niDesc" placeholder="What this item actually asks the owner to do, on this channel" style="width:100%"></div>
+            <div><label class="fl">Deliverable — what Done looks like</label>
+              <input id="niDeliv" placeholder="What Done looks like" style="width:100%"></div>
+            <div><button class="b warn" id="btnAddItem">Add &amp; cascade</button></div>
+          </div>
+          <div class="hint" id="niHint">The WBS ID is assigned automatically from the workstream. You set the new item's weight and nothing else is rescaled, so the active total moves by exactly that amount &mdash; the badge under the table tells you whether it still adds up to <b>100</b>. Name, description and deliverable are written <b>once</b> here and read by every channel through the lookup — which is why they are read-only on the channel and editable only on this tab.</div>
+        </div>
+        <div class="okbox" id="addResult" hidden="hidden"
+             style="background:#fdf1ef;border-color:#f0cfcb;color:#7d2a22;margin-bottom:var(--gap)"></div>
+        <div class="card scroll"><table id="masterTbl"></table></div>
+        <div class="hint" id="masterNote" style="margin-top:10px"></div>
+      </section>
+      <section id="pane-rules" data-pane-panel="true" hidden="hidden">
+        <div class="pgh">
+          <h2>Project rules</h2>
+          <p>The standard, surfaced on the work rather than filed in a policy document.</p>
+        </div>
+        <div class="note"><b>Rules are written once by the seniors and read everywhere.</b> A rule is not a note in a document — it is a row
+        with an owner, an approval, an effective date and a version. Where a rule is linked to a checklist item it appears on that item
+        in every channel, so the person doing the work sees the standard at the moment they need it, not in a policy file they never open.</div>
+        <div id="ruleGate"></div>
+        <div class="newbox" id="ruleForm" hidden="hidden">
+          <div class="nh"><h3>Propose a rule</h3>
+            <span class="sub">in force from the moment it is added</span></div>
+          <div style="display:grid;grid-template-columns:2.4fr 1.2fr;gap:12px;align-items:end;margin-top:14px">
+            <div><label class="fl">Statement</label><input id="rlText" placeholder="The rule, stated as an instruction" style="width:100%"></div>
+            <div><label class="fl">Owner &mdash; the senior accountable</label>
+              <select id="rlOwner" style="width:100%"></select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:11px;align-items:end;margin-top:11px">
+            <div><label class="fl">Rationale</label><input id="rlWhy" placeholder="Why it exists — this is shown with the rule" style="width:100%"></div>
+            <div><label class="fl">Applies to checklist item</label><select id="rlItem" style="width:100%"></select></div>
+            <div><button class="b pri" id="btnAddRule">Add rule</button></div>
+          </div>
+          <div class="hint">A rule is in force from the moment it is added &mdash; there is no draft state to
+            forget to move it out of. The register records who owns it and when it started applying; linking it
+            to a checklist item makes it visible on every channel that holds that item.</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <input type="search" id="rq" placeholder="Search rules…" style="flex:1;min-width:220px">
+        </div>
+        <div id="ruleList"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+</x-dc>
+<script src="app/sample-data.js"></script>
+<script src="app/tracker.js"></script>
+<script src="app/tracker-data.js"></script>
+<script src="tour.js"></script>
+<script src="tour-steps.js"></script>
+</body>
+</html>

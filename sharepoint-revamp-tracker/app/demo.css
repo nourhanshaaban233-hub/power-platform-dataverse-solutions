@@ -1,0 +1,26 @@
+/* Only for the demo: the bar on top, the full table in the confirm window, and small screens. */
+.demobar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;height:42px;box-sizing:border-box;background:#16211d;color:#fff;padding:0 18px;font:12.5px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+.demobar p{margin:0;flex:1;min-width:0}
+.demobar button{border:0;border-radius:6px;background:#f0dfbc;color:#16211d;font:600 12.5px "IBM Plex Sans",system-ui,sans-serif;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.demobar a{color:#fff;white-space:nowrap}
+html{scroll-padding-top:42px}
+#toast:not(.on){visibility:hidden}
+body:has(.gt) #toast{bottom:88px}
+th{overflow-wrap:normal!important}
+#cfOv .scroll>table{min-width:0}
+main>header{top:42px!important}
+@media(min-width:901px){.side{top:42px!important;height:calc(100vh - 42px)!important}}
+@media(max-width:900px){
+  .demobar span{display:none}
+  .shell{grid-template-columns:minmax(0,1fr)!important;align-content:start}
+  main>header{position:static!important}
+  .side{position:sticky!important;top:42px!important;z-index:50;flex-direction:row!important;gap:4px;padding:8px 10px!important;border-right:0!important;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .side>*{display:none}.side>.navitem{display:flex;flex:none;width:auto;white-space:nowrap;padding:8px 12px}
+}
+@media(max-width:700px){
+  main>div{padding:20px 14px 80px!important}main>header{padding:12px 14px!important}
+  .newbox>div[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+  table.wk,.scroll>table[id^=ov]{min-width:680px}
+  #ovAssTbl{display:block;overflow-x:auto}
+  .dist2,.distgrid{grid-template-columns:minmax(0,1fr)!important}
+}

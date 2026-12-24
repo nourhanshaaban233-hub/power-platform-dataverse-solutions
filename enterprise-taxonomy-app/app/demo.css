@@ -1,0 +1,21 @@
+/* Only for the demo: the bar on top, full names in the trees and small screens. */
+body{display:flex;flex-direction:column}
+.app{flex:1;height:auto;min-height:0}
+.demobar{display:flex;align-items:center;gap:14px;background:#2f3d33;color:#fff;padding:7px 16px;font:12.5px/1.4 "Segoe UI",system-ui,sans-serif;flex:none}
+.demobar p{margin:0;flex:1;min-width:0}
+.demobar button{border:0;border-radius:6px;background:#e7d0b0;color:#2c2c2c;font:600 12.5px "Segoe UI",system-ui,sans-serif;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.demobar a{color:#fff;white-space:nowrap}
+.tn{white-space:normal;line-height:1.35}
+.tn>span:first-child{display:block;overflow-wrap:anywhere}
+.tn .tn-sub{margin-top:3px}
+@media(max-width:760px){
+  .demobar{gap:10px;padding:6px 10px}.demobar span{display:none}
+  .tb-crumb{display:none}
+  .main-tb{padding-left:12px;padding-right:12px}
+  .taxonomy-tabs{overflow-x:auto;max-width:calc(100vw - 24px);scrollbar-width:none}.taxonomy-tab{flex:none}
+  .tree-view-wrap{flex-direction:column;margin:0 10px 10px}
+  .tree-filter-panel{width:auto;max-height:132px;border-right:0;border-bottom:1px solid var(--border)}
+  #guideView.active{flex-direction:column;margin:0 10px 10px}.rg-wrap{padding:16px 14px 24px;min-height:0}.rg-panel{width:auto;max-height:38%;border-left:0}
+  .rg-flow{flex-direction:column;gap:6px}.rg-flow .rg-card{width:auto;max-width:none}.rg-flow>:not(.rg-card){display:none}
+  .gov-table-wrap{overflow-x:auto}.gov-table{min-width:760px}
+}

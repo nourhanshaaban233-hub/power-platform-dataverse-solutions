@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Departments, clinics, processes and KPIs in one list. Organisation tree with regions, hospitals and departments, next to the details of the selected unit. ~100 database tables. ~40 small apps inside.">
+  <img src="overview-light.svg" width="480" alt="Departments, clinics, processes and KPIs in one list. Organization tree with one branch lit from company to teams, next to the details of the selected unit. ~100 database tables. ~40 small apps inside.">
 </picture>
 </p>
 
@@ -21,14 +21,25 @@ In a hospital group, the same department can have four different names in four s
 
 ---
 
-## 🖥️ Interactive prototype
+## 🖥️ Try the OrgMaster app
 
-**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html)**. It runs in the browser on synthetic data: browse and search the organisation, clinical and commercial trees, pick a node to see its codes and validity dates, raise a **Request child** or **Request change**, then walk it through the approval steps on the **Governance** tab.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html)** · **[Start the guided tour](https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html?tour)**
+
+This is the design and logic of the real page, with a made-up company in place of the real tables. The tour asks for a new team, approves it and finds it in the tree.
 
 <p align="center">
-  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Organisation%20tree&node=5"><img src="prototype-tree.png" width="49%" alt="Organisation tree with node view"></a>
-  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html#tab=Governance"><img src="prototype-governance.png" width="49%" alt="Governance tab with approval steppers"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html"><img src="prototype-tree.png" width="49%" alt="Organization tree with one branch lit from company to teams, and the details of the selected function"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-platform-dataverse-solutions/enterprise-taxonomy-app/prototype.html"><img src="prototype-governance.png" width="49%" alt="Taxonomy governance: counts, filters and the list of change requests with their status and reviewer"></a>
 </p>
+
+| Page | What you can do |
+|---|---|
+| **Relationship Guide** | Click a level to read what it is, how many records it has and some examples |
+| **Organization, Clinical and Commercial Tree** | Filter, search, and click a box to light its branch and open its details |
+| **ERD** | See the tables, columns and lookups, then zoom, drag and search |
+| **Taxonomy Governance** | Send a request, review it, upload many records from Excel, export the approved ones |
+
+The other small apps on this page (process and KPI, semantic cube, system model and dictionary) are described below. They are not in the demo.
 
 ## Why it matters
 
@@ -171,6 +182,43 @@ flowchart TB
 | **Governance tab** | The approval cycle, who reviews what, and the status of every request |
 
 **Validity dates** (`effective from / to`) let a reorganisation be planned ahead and history stay reportable.
+
+### How the page is built
+
+```mermaid
+flowchart LR
+    T[(Dataverse<br/>tables)] -->|"1 · read"| R[Read in parallel<br/>and try again on error]
+    R -->|"2 · join"| E[Boxes and links<br/>in memory]
+    E --> TR[Trees]
+    E --> GU[Guide]
+    M[(Table<br/>metadata)] --> ER[Entity diagram]
+    F[Request form] -->|"3 · check rules"| Q[(Change<br/>requests)]
+    Q --> RV{"4 · Review"}
+    RV -->|approved| W[Lock the request,<br/>write the record,<br/>link its parents]
+    W -->|"5 · save"| T
+    RV -->|rejected| X[Keep the reason]
+    classDef data fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class T,M,Q data
+    classDef step fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class R,E,W step
+    classDef view fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class TR,GU,ER,F view
+    classDef choice fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class RV choice
+    classDef stop fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class X stop
+```
+
+| Part | Functions | Input | Output | Rule |
+|---|---|---|---|---|
+| **Read** | `readTable` `runLimited` `retrieveWithRetry` | Table and column names | Rows of all levels | Up to six tables at a time. A failed call is tried again |
+| **Join** | `makeNode` `buildEdges` `uniqueEdges` | Rows and their lookups | Boxes and links | The same link is kept only once |
+| **Draw a tree** | `renderTree` `applyTreeTraceFast` `drawTreeConnectors` | Boxes, links, filters | The tree and its lines | Only the boxes that pass the filters are drawn |
+| **Entity diagram** | `neLoadMeta` `neBuildModel` `neAutoLayout` | Table metadata | Tables, columns and lookups | Nothing is typed by hand |
+| **Request form** | `govOnEntityTypeChange` `govBuildPayloadFromForm` `submitGovForm` | Kind of record and answers | One change request | Each kind shows only its own fields and parents |
+| **Review** | `govCanActOnRequest` `govDoAction` `govUpdateLiveStatus` | Request, person and role | New status and comment | Buttons follow the role. A request in BT & HR review must pass Final Review |
+| **Write the record** | `govClaimForAutoImplementation` `govAutoImplementAdd` `govAutoImplementModify` | Approved request | New or changed record with its links | The request is locked first, so it is written once. Problems go to a person |
+| **Bulk upload** | `govBulkBuildTemplate` `govBulkValidate` `govBulkSubmit` | Excel file | One request for each good row | Every row is checked before anything is sent |
 
 ## 🔁 Change-request workflow
 

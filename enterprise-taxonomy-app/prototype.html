@@ -2,106 +2,388 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OrgMaster · Enterprise Taxonomy prototype</title>
-<style>
-:root { --pa:#0B556A; --pa2:#083F4F; --bg:#F4F7F8; --card:#fff; --ink:#1C2A30; --muted:#66777E; --line:#E1E8EB; --chip:#E7F1F3; --ok:#2E7D4F; --warn:#B7791F; --bad:#C0392B; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121A1D; --card:#1B2529; --ink:#E6EEF0; --muted:#9DB0B6; --line:#2C3A3F; --chip:#21343A; } }
-:root[data-theme="dark"] { --bg:#121A1D; --card:#1B2529; --ink:#E6EEF0; --muted:#9DB0B6; --line:#2C3A3F; --chip:#21343A; }
-* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
-.appbar { background:var(--pa); color:#fff; padding:12px 18px; display:flex; align-items:center; gap:12px; }
-.appbar b { font-size:17px; } .appbar span { opacity:.8; font-size:12px; } .appbar .r { margin-left:auto; }
-.wrap { max-width:1240px; margin:0 auto; padding:16px; }
-.tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-.tabs span { padding:8px 14px; border-radius:999px; cursor:pointer; background:var(--card); border:1px solid var(--line); font-size:13px; }
-.tabs span.on { background:var(--pa); color:#fff; border-color:var(--pa); font-weight:600; }
-.cols { display:grid; grid-template-columns:1.25fr 1fr; gap:14px; }
-.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
-.panel h3 { margin:0 0 10px; font-size:15px; }
-.tree ul { list-style:none; margin:0; padding-left:20px; border-left:1px dashed var(--line); } .tree > ul { padding-left:0; border:none; }
-.node { display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:8px; cursor:pointer; }
-.node:hover { background:var(--chip); } .node.sel { background:var(--chip); outline:2px solid var(--pa); }
-.tw { width:16px; color:var(--muted); font-size:11px; }
-.lvl { font-size:10px; padding:1px 7px; border-radius:999px; background:var(--chip); color:var(--pa); font-weight:600; white-space:nowrap; }
-.code { font-size:11px; color:var(--muted); margin-left:auto; font-family:Consolas,monospace; }
-.kv { display:grid; grid-template-columns:140px 1fr; gap:6px 10px; font-size:13px; } .kv span { color:var(--muted); }
-.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; font-size:13px; }
-.btn.primary { background:var(--pa); color:#fff; border-color:var(--pa); font-weight:600; }
-.f { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; } .f label { font-size:12px; color:var(--muted); }
-select, input, textarea { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; } th { color:var(--muted); font-weight:600; }
-.stepper { display:flex; gap:4px; flex-wrap:wrap; } .stepper i { font-style:normal; font-size:11px; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--muted); }
-.stepper i.done { background:#DDEFE3; color:var(--ok); } .stepper i.now { background:var(--pa); color:#fff; } .stepper i.rej { background:#F8DEDA; color:var(--bad); }
-.search { width:100%; margin-bottom:10px; }
-.guide { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.g { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; } .g b { display:block; margin:6px 0 4px; }
-.demo { position:fixed; right:14px; bottom:14px; background:#FDF1D2; color:#5C3E00; font-size:12px; padding:6px 12px; border-radius:999px; }
-@media (max-width:860px) { .cols, .grid2, .guide { grid-template-columns:1fr; } }
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrgMaster · Enterprise Taxonomy App · Demo</title>
+<meta name="description" content="Live demo of a taxonomy app: relationship guide, organization, clinical and commercial trees, entity diagram, change requests and reviews. Sample data only.">
+<link rel="stylesheet" href="app/orgmaster.css">
+<link rel="stylesheet" href="app/demo.css">
+<link rel="stylesheet" href="tour.css">
 </head>
 <body>
-<div class="appbar"><b>🏷️ OrgMaster</b><span>Enterprise Taxonomy App</span><span class="r">Signed in as: Taxonomy admin (demo)</span></div>
-<div class="wrap"><div class="tabs" id="tabs"></div><div id="view"></div></div>
-<div class="demo">Prototype · synthetic data only</div>
-<script>
-// ───────── Synthetic master data ─────────
-const T = { org: { label: "Organisation", levels: ["Company","Region","Business unit","Sector","Department","Function","Section"] },
-  clinical: { label: "Clinical", levels: ["Specialty","Sub-specialty","Diagnosis"] }, commercial: { label: "Commercial", levels: ["Account","Sub-account","Branch"] } };
-let uid = 0; const N = (name, level, kids = []) => ({ id: ++uid, name, level, code: level.slice(0, 3).toUpperCase() + "-" + String(uid).padStart(3, "0"), from: "2025-01-01", to: "", kids, open: level === "Company" || level === "Region" || level === "Specialty" || level === "Account" });
-const dept = (d, fns) => N(d, "Department", fns.map(([f, secs]) => N(f, "Function", secs.map((s) => N(s, "Section")))));
-const TREES = {
-  org: [N("Group Holding", "Company", [
-    N("Region A", "Region", [N("BU 1 · General Hospital", "Business unit", [N("Clinical sector", "Sector", [dept("Medical Services", [["Outpatient", ["Clinics", "Day care"]], ["Inpatient", ["Wards"]]]), dept("Quality", [["Patient safety", ["Incident review"]]])]), N("Corporate sector", "Sector", [dept("Finance", [["Accounting", ["Payables", "Receivables"]], ["Budgeting", []]]), dept("HR", [["Talent", ["Recruitment"]], ["Payroll", []]])])]), N("BU 2 · Women's Hospital", "Business unit", [N("Clinical sector", "Sector", [dept("Obstetrics", [["Delivery", ["Labour ward"]]])])])]),
-    N("Region B", "Region", [N("BU 3 · Medical Centre", "Business unit", [N("Clinical sector", "Sector", [dept("Medical Services", [["Outpatient", ["Clinics"]]])]), N("Corporate sector", "Sector", [dept("IT", [["Applications", ["Power Platform"]], ["Infrastructure", []]])])])])])],
-  clinical: ["Cardiology", "Orthopaedics", "Paediatrics", "Dermatology"].map((s) => N(s, "Specialty", [N(s + " · adult", "Sub-specialty", [N("Diagnosis group A", "Diagnosis"), N("Diagnosis group B", "Diagnosis")]), N(s + " · interventional", "Sub-specialty", [N("Diagnosis group C", "Diagnosis")])])),
-  commercial: ["Insurance Co. A", "Insurance Co. B", "Corporate client C"].map((a, i) => N(a, "Account", [N(a + " · Gold plan", "Sub-account", [N("Branch " + (i * 2 + 1), "Branch"), N("Branch " + (i * 2 + 2), "Branch")]), N(a + " · Basic plan", "Sub-account", [N("Branch " + (i * 2 + 9), "Branch")])])),
-};
-const FLOW = { org: ["Pending EA review", "Pending BT & HR review", "Pending final review", "Approved", "Implemented"], clinical: ["Pending EA review", "Pending Clinical Governance review", "Pending final review", "Approved", "Implemented"] };
-let requests = [
-  { id: "TR-1042", type: "Add", entity: "Function", name: "Revenue assurance", parent: "Finance", tree: "org", step: 1, by: "Dept manager 03", reason: "New team created in the 2027 structure" },
-  { id: "TR-1043", type: "Modify", entity: "Department", name: "Medical Services → Ambulatory Care", parent: "BU 3", tree: "org", step: 0, by: "Dept manager 07", reason: "Rename after the service-line redesign" },
-  { id: "TR-1044", type: "Add", entity: "Sub-specialty", name: "Sports orthopaedics", parent: "Orthopaedics", tree: "clinical", step: 2, by: "Medical director 01", reason: "New clinic opening in Q1" },
-  { id: "TR-1045", type: "Add", entity: "Branch", name: "Branch 21", parent: "Insurance Co. A · Gold plan", tree: "commercial", step: 2, by: "Contracts officer 02", reason: "Auto-approved after the 15-minute window" },
-];
-let tab = "Organisation tree", cur = "org", selected = null, q = "";
-const $ = (s) => document.querySelector(s);
-function toast(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#14323b;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:13px"; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
-const TABS = ["Guide", "Organisation tree", "Clinical tree", "Commercial tree", "New change request", "Governance"];
-function count(nodes) { return nodes.reduce((a, n) => a + 1 + count(n.kids), 0); }
-function find(nodes, id) { for (const n of nodes) { if (n.id === id) return n; const f = find(n.kids, id); if (f) return f; } return null; }
-function match(n) { return !q || n.name.toLowerCase().includes(q) || n.kids.some(match); }
-function treeHtml(nodes) { return `<ul>${nodes.filter(match).map((n) => `<li><div class="node ${selected === n.id ? "sel" : ""}" onclick="pickNode(${n.id})"><span class="tw" onclick="event.stopPropagation();toggle(${n.id})">${n.kids.length ? (n.open || q ? "▾" : "▸") : "•"}</span><span>${n.name}</span><span class="lvl">${n.level}</span><span class="code">${n.code}</span></div>${n.kids.length && (n.open || q) ? treeHtml(n.kids) : ""}</li>`).join("")}</ul>`; }
-function toggle(id) { const n = find(TREES[cur], id); n.open = !n.open; render(); }
-function pickNode(id) { selected = id; render(); }
-function steps(r) { const f = FLOW[r.tree] || ["Pending EA review", "Approved", "Implemented"]; return `<div class="stepper">${f.map((s, i) => `<i class="${r.rejected && i === r.step ? "rej" : i < r.step ? "done" : i === r.step ? "now" : ""}">${s.replace("Pending ", "").replace(" review", "")}</i>`).join("")}</div>`; }
-function render() {
-  $("#tabs").innerHTML = TABS.map((t) => `<span class="${t === tab ? "on" : ""}" onclick="tab='${t}';selected=null;q='';render()">${t}${t === "Governance" ? ` (${requests.filter((r) => !r.rejected && r.step < (FLOW[r.tree] || [0, 0, 0]).length - 1).length})` : ""}</span>`).join("");
-  const v = $("#view");
-  if (tab.endsWith("tree")) {
-    cur = tab.startsWith("Org") ? "org" : tab.startsWith("Clin") ? "clinical" : "commercial";
-    const n = selected ? find(TREES[cur], selected) : null;
-    v.innerHTML = `<div class="cols"><div class="panel"><h3>${T[cur].label} hierarchy · ${count(TREES[cur])} nodes</h3><input class="search" placeholder="Search the tree…" value="${q}" oninput="q=this.value.toLowerCase();render();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"><div class="tree">${treeHtml(TREES[cur])}</div></div>
-      <div><div class="panel"><h3>Node view</h3>${n ? `<div class="kv"><span>Name</span><b>${n.name}</b><span>Level</span><div>${n.level}</div><span>Code</span><div>${n.code}</div><span>HR code</span><div>HR-${n.code.split("-")[1]}</div><span>Effective from</span><div>${n.from}</div><span>Effective to</span><div>${n.to || "—"}</div><span>Children</span><div>${n.kids.length}</div></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="prefill(${n.id},'Add')">＋ Request child</button><button class="btn" onclick="prefill(${n.id},'Modify')">✏ Request change</button></div>` : `<div style="color:var(--muted)">Select a node to see its codes, validity dates and children.</div>`}</div>
-      <div class="panel"><h3>Levels</h3><div class="stepper">${T[cur].levels.map((l) => `<i class="done">${l}</i>`).join("")}</div><p style="color:var(--muted);font-size:12px;margin-bottom:0">Every level is a governed Dataverse table with its own code, HR code and validity dates.</p></div></div></div>`;
-  } else if (tab === "New change request") {
-    v.innerHTML = `<div class="panel" style="max-width:760px"><h3>Submit a change request</h3><div class="grid2"><div class="f"><label>Request type</label><select id="r_type"><option>Add</option><option>Modify</option></select></div><div class="f"><label>Entity type</label><select id="r_entity">${["Business unit","Sector","Department","Function","Section","Position","Specialty","Sub-specialty","Diagnosis","Account","Sub-account","Branch"].map((e) => `<option ${e === (window._pre?.entity || "") ? "selected" : ""}>${e}</option>`).join("")}</select></div>
-      <div class="f"><label>Name *</label><input id="r_name" value="${window._pre?.name || ""}" placeholder="e.g. Revenue assurance"></div><div class="f"><label>Parent</label><input id="r_parent" value="${window._pre?.parent || ""}" placeholder="e.g. Finance"></div><div class="f"><label>Effective from</label><input type="date" value="2027-01-01"></div><div class="f"><label>Supporting document</label><input type="file"></div></div>
-      <div class="f"><label>Business justification *</label><textarea id="r_reason" rows="3" placeholder="Why is this change needed?"></textarea></div><button class="btn primary" onclick="submitReq()">Submit request</button>
-      <p style="color:var(--muted);font-size:12px">Routing: EA review → BT & HR (organisation) or Clinical Governance (clinical) → final review → implemented. Overdue requests auto-escalate every 5 minutes.</p></div>`;
-    window._pre = null;
-  } else if (tab === "Governance") {
-    v.innerHTML = `<div class="panel"><h3>Change requests</h3><table><thead><tr><th>ID</th><th>Request</th><th>Requested by</th><th>Progress</th><th></th></tr></thead><tbody>${requests.map((r, i) => { const f = FLOW[r.tree] || ["Pending EA review", "Approved", "Implemented"]; const done = r.step >= f.length - 1 || r.rejected; return `<tr><td>${r.id}</td><td><b>${r.type} ${r.entity}</b>: ${r.name}<div style="color:var(--muted);font-size:12px">under ${r.parent} · ${r.reason}</div></td><td>${r.by}</td><td>${steps(r)}</td><td style="white-space:nowrap">${done ? (r.rejected ? "Rejected" : "✅ Done") : `<button class="btn primary" onclick="adv(${i})">Approve step</button> <button class="btn" onclick="rej(${i})">Reject</button>`}</td></tr>`; }).join("")}</tbody></table></div>`;
-  } else {
-    v.innerHTML = `<div class="guide">${[["🏢","Organisation tree","Company → region → BU → sector → department → function → section, with positions and people assignments."],["🩺","Clinical tree","Specialties, sub-specialties, diagnoses and doctor assignments."],["💼","Commercial tree","Accounts, sub-accounts and branches; low-risk changes auto-approve."],["📝","Change requests","Anyone can request an add or a change, with a justification and a document."],["🔁","Governance","EA, BT & HR and Clinical Governance review; every step is logged and announced in Teams."],["📐","One source of truth","Power BI, SharePoint, security and AI agents read the same codes."]].map((g) => `<div class="g">${g[0]}<b>${g[1]}</b><div style="color:var(--muted);font-size:13px">${g[2]}</div></div>`).join("")}</div>`;
-  }
-}
-function prefill(id, type) { const n = find(TREES[cur], id); const lv = T[cur].levels; window._pre = type === "Add" ? { entity: lv[Math.min(lv.length - 1, lv.indexOf(n.level) + 1)], parent: n.name, name: "" } : { entity: n.level, parent: "", name: n.name }; tab = "New change request"; render(); document.getElementById("r_type").value = type; }
-function submitReq() { const name = $("#r_name").value.trim(), reason = $("#r_reason").value.trim(); if (!name || !reason) { toast("Name and justification are required"); return; } const entity = $("#r_entity").value; const tree = ["Specialty","Sub-specialty","Diagnosis"].includes(entity) ? "clinical" : ["Account","Sub-account","Branch"].includes(entity) ? "commercial" : "org"; requests.unshift({ id: "TR-" + (Math.max(...requests.map((x) => +x.id.slice(3))) + 1), type: $("#r_type").value, entity, name, parent: $("#r_parent").value || "—", tree, step: 0, by: "You", reason }); tab = "Governance"; render(); toast("Request submitted · EA notified in Teams (demo)"); }
-function adv(i) { const r = requests[i]; r.step++; const f = FLOW[r.tree] || ["", "", ""]; if (r.step === f.length - 1) toast("Implemented · Teams card posted with the full parent path (demo)"); render(); }
-function rej(i) { requests[i].rejected = true; toast("Rejected · requester notified (demo)"); render(); }
-try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("theme")) document.documentElement.dataset.theme = h.get("theme"); if (h.get("tab")) tab = h.get("tab"); if (h.get("node")) { selected = +h.get("node"); const k = tab.startsWith("Clin") ? "clinical" : tab.startsWith("Comm") ? "commercial" : "org"; const open = (ns) => ns.some((n) => (n.id === selected || open(n.kids)) && (n.open = true)); open(TREES[k]); } } catch (e) {}
-render();
-</script>
+<div class="demobar"><p><b>Demo with sample data.</b> <span>Open a tree, send a request, then review it.</span></p><button type="button" id="tour">▶ Guided tour</button><a href="https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/enterprise-taxonomy-app">About this project</a></div>
+<div class="app">
+<header class="topbar">
+  <div class="tb-left">
+    <div class="tb-logo">
+      <div class="lm"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 4v7M16 11H7v6M16 11h9v6" fill="none" stroke="#506b56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="11.500" y="2" width="9" height="7" rx="2" fill="#506b56"/><rect x="2.500" y="17" width="9" height="7" rx="2" fill="#c89b65"/><rect x="20.500" y="17" width="9" height="7" rx="2" fill="#a67c52"/></svg></div>
+      <div><strong>OrgMaster</strong><span>Bluewater Health</span></div>
+    </div>
+    <div class="tb-crumb">
+      <span>FY 2026</span><span class="s">›</span>
+      <span>Enterprise Taxonomy</span><span class="s">›</span>
+      <strong>Organization</strong>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="prof">
+      <div class="av" id="userAvatar">AU</div>
+      <div><div class="pn" id="currentUserName">Loading…</div><div class="pr" id="currentUserRole">–</div></div>
+      <div class="pdrop">
+        <div class="pd-hd"><div class="n" id="detailFullName">–</div><div class="t" id="detailJobTitle">–</div></div>
+        <div class="pd-row"><span class="k">Email</span><span id="detailEmail">–</span></div>
+        <div class="pd-row"><span class="k">Domain</span><span id="detailDomain">–</span></div>
+        <div class="pd-row"><span class="k">Business Unit</span><span id="detailBusinessUnit">–</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="main">
+  <div class="main-tb">
+    <div class="main-tb-left">
+      <h1>Organization Taxonomy</h1>
+      <p>Company → Region → Business Unit → Sector → Department → Function → Section → Sub-Section → Position</p>
+      <div class="taxonomy-tabs view-toggle" role="tablist" aria-label="Taxonomy views">
+        <button class="taxonomy-tab vbtn active" id="tab-guide" data-view="guide" role="tab" aria-selected="true" aria-controls="guideView" tabindex="0">Relationship Guide</button>
+        <button class="taxonomy-tab vbtn" id="tab-orgTree" data-view="orgTree" role="tab" aria-selected="false" aria-controls="treeViewContainer" tabindex="-1">Organization Tree</button>
+        <button class="taxonomy-tab vbtn" id="tab-clinicalTree" data-view="clinicalTree" role="tab" aria-selected="false" aria-controls="treeViewContainer" tabindex="-1">Clinical Tree</button>
+        <button class="taxonomy-tab vbtn" id="tab-commercialTree" data-view="commercialTree" role="tab" aria-selected="false" aria-controls="treeViewContainer" tabindex="-1">Commercial Tree</button>
+        <button class="taxonomy-tab vbtn" id="tab-newErd" data-view="newErd" role="tab" aria-selected="false" aria-controls="newErdView" tabindex="-1">ERD</button>
+        <button class="taxonomy-tab vbtn" id="tab-governance" data-view="governance" role="tab" aria-selected="false" aria-controls="governanceView" tabindex="-1">Taxonomy Governance</button>
+      </div>
+    </div>
+    <div class="main-tb-right">
+      <button class="btn btn-primary" id="refreshBtn">
+        <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M13 7A6 6 0 112 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3.5v3.5h-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <div class="sw">
+      <span class="si">🔍</span>
+      <input id="globalSearch" type="search" placeholder="Search nodes…"/>
+    </div>
+    <span id="searchCount" style="font-size:10.5px;color:var(--text-3)"></span>
+  </div>
+  <div id="msgPanel" class="msg"></div>
+  <div id="connectionStatus" class="connection-status"></div>
+  <div class="view-container" id="treeViewContainer" role="tabpanel" aria-labelledby="tab-orgTree tab-clinicalTree tab-commercialTree" tabindex="0">
+    <div class="tree-view-wrap">
+      <div class="tree-filter-panel" id="treeFilterPanel">
+        <h3>Filters</h3>
+        <div class="tfg tfg-org"><label>Company</label><select id="tfCompany"><option value="">All companies</option></select></div>
+        <div class="tfg tfg-org"><label>Region</label><select id="tfRegion"><option value="">All regions</option></select></div>
+        <div class="tfg tfg-org"><label>Business Unit</label><select id="tfBU"><option value="">All business units</option></select></div>
+        <div class="tfg tfg-org"><label>Sector</label><select id="tfSector"><option value="">All sectors</option></select></div>
+        <div class="tfg tfg-org"><label>Department</label><select id="tfDept"><option value="">All departments</option></select></div>
+        <div class="tfg tfg-org"><label>Function</label><select id="tfFn"><option value="">All functions</option></select></div>
+        <div class="tfg tfg-org"><label>Sections</label><select id="tfSection"><option value="">All sections</option></select></div>
+        <div class="tfg tfg-clinical"><label>Specialty</label><select id="tfSpecialty"><option value="">All specialties</option></select></div>
+        <div class="tfg tfg-clinical"><label>Sub-specialty</label><select id="tfSubspecialty"><option value="">All sub-specialties</option></select></div>
+        <div class="tfg tfg-commercial"><label>Account</label><select id="tfAccount"><option value="">All accounts</option></select></div>
+        <hr class="tree-filter-divider tfg-org"/>
+        <div class="tfg" style="display:none"><label class="tf-checkbox-label"><input type="checkbox" id="tfShowExpired"/> Show expired / not-yet-active relationships</label></div>
+        <button class="tree-clear-btn" id="treeClearBtn">Clear filters</button>
+        <div class="tf-stats" id="tfStats"></div>
+        <div class="tf-conflict" id="tfConflict" role="alert"></div>
+      </div>
+      <div id="treeView">
+        <div class="tree-svg-wrap" id="treeSvgWrap">
+          <svg id="treeSvg"></svg>
+          <div class="tree-content" id="treeContent">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="view-container" id="nodeView">
+    <div class="filter-panel" id="filterPanel">
+      <h3>Filters</h3>
+      <div class="filter-group"><label>Company</label><select id="fCompany"><option value="">All companies</option></select></div>
+      <div class="filter-group"><label>Business Unit</label><select id="fBU"><option value="">All business units</option></select></div>
+      <div class="filter-group" style="display:none"><label class="tf-checkbox-label"><input type="checkbox" id="fShowExpired"/> Show expired / not-yet-active relationships</label></div>
+      <button class="clear-filters" id="clearFilters">Clear filters</button>
+      <div>
+        <div class="legend-title">Node Legend</div>
+        <div class="legend-hint">Click a legend item to highlight/filter that level in the hierarchy view.</div>
+        <div class="legend-rows">
+          <div class="legend-row" data-legend-type="company"><div class="legend-dot" style="background:var(--c-company)"></div>Company</div>
+          <div class="legend-row" data-legend-type="businessUnit"><div class="legend-dot" style="background:var(--c-bu)"></div>Business Unit</div>
+          <div class="legend-row" data-legend-type="sector"><div class="legend-dot" style="background:var(--c-sector)"></div>Sector</div>
+          <div class="legend-row" data-legend-type="function"><div class="legend-dot" style="background:var(--c-fn)"></div>Function</div>
+          <div class="legend-row" data-legend-type="section"><div class="legend-dot" style="background:var(--c-sec)"></div>Sections</div>
+          <div class="legend-row" data-legend-type="subsection"><div class="legend-dot" style="background:var(--c-sub)"></div>Sub Section</div>
+        </div>
+      </div>
+    </div>
+    <div class="node-list-wrap">
+      <div class="node-list-header">
+        <h2>Hierarchy Node View</h2>
+        <div class="node-list-header-btns">
+          <button id="expandAllBtn">Expand all</button>
+          <button id="collapseAllBtn">Collapse all</button>
+        </div>
+      </div>
+      <div class="nl-scroll" id="nlScroll"></div>
+    </div>
+  </div>
+  <div class="view-container" id="erpView">
+    <div class="erp-canvas-wrap" id="erpWrap">
+      <svg id="erpSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1"></svg>
+    </div>
+  </div>
+  <div class="view-container" id="newErdView" role="tabpanel" aria-labelledby="tab-newErd" tabindex="0">
+    <div class="erdx-toolbar">
+      <div class="erdx-legend" id="newErdLegend"></div>
+      <button class="erdx-btn" id="newErdExpand">Expand all</button>
+      <button class="erdx-btn" id="newErdCollapse">Collapse all</button>
+      <button class="erdx-btn" id="newErdFit">Fit view</button>
+      <input class="erdx-search" id="newErdSearch" type="search" placeholder="Search entity or field…"/>
+      <span class="erdx-hint">Scroll to zoom · Drag background to pan · Click a box for details</span>
+    </div>
+    <div class="erdx-stage" id="newErdStage">
+      <div class="erdx-canvas" id="newErdCanvas">
+        <svg class="erdx-svg" id="newErdSvg"></svg>
+      </div>
+      <div class="erdx-zoom">
+        <button id="newErdZoomIn">+</button>
+        <div class="zl" id="newErdZoomLabel">100%</div>
+        <button id="newErdZoomOut">−</button>
+      </div>
+      <div class="erdx-note">
+        <strong style="color:var(--text)">Design note:</strong>
+        This ERD maps the live Dataverse tables and their direct-lookup relationships. Company, Region, Department Sector, Function Category and Account are root/reference tables; Department, Function, Section, Sub-section and Position carry the lookups that connect them. Specialty → Sub-Specialty → Diagnosis stays an independent clinical taxonomy joined in through Position, and Account → Sub Account is the commercial branch.
+      </div>
+      <aside class="erdx-panel" id="newErdPanel">
+        <div class="erdx-panel-head">
+          <div>
+            <div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.12em;opacity:.75;margin-bottom:2px">Entity details</div>
+            <div class="erdx-panel-title" id="newErdPanelTitle">–</div>
+          </div>
+          <button class="erdx-panel-close" id="newErdPanelClose">×</button>
+        </div>
+        <div class="erdx-panel-body" id="newErdPanelBody"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="view-container" id="governanceView" role="tabpanel" aria-labelledby="tab-governance" tabindex="0">
+    <div class="gov-wrap">
+      <div class="gov-cards">
+        <div class="gov-card gc-pending" data-gov-filter="pending">
+          <div class="gc-label">Pending Requests</div>
+          <div class="gc-num" id="govCardPending">0</div>
+        </div>
+        <div class="gov-card gc-accepted" data-gov-filter="approved">
+          <div class="gc-label">Approved Requests</div>
+          <div class="gc-num" id="govCardAccepted">0</div>
+        </div>
+        <div class="gov-card gc-rejected" data-gov-filter="rejected">
+          <div class="gc-label">Rejected Requests</div>
+          <div class="gc-num" id="govCardRejected">0</div>
+        </div>
+        <div class="gov-card gc-mine" data-gov-filter="mine">
+          <div class="gc-label">My Requests</div>
+          <div class="gc-num" id="govCardMine">0</div>
+        </div>
+      </div>
+      <div class="gov-toolbar">
+        <div class="gov-toolbar-left" id="govChips">
+          <button class="gov-chip active" data-gov-filter="all">All</button>
+          <button class="gov-chip" data-gov-filter="pending">Pending</button>
+          <button class="gov-chip" data-gov-filter="approved">Approved</button>
+          <button class="gov-chip" data-gov-filter="rejected">Rejected</button>
+          <button class="gov-chip" data-gov-filter="mine">My Requests</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select class="gov-export-select" id="govExportEntityType" title="Filter by entity type — also narrows the Export"></select>
+          <button class="gov-chip" id="govExportBtn" type="button">
+            <svg width="10" height="10" viewBox="0 0 14 14" fill="none" style="vertical-align:-1px;margin-right:3px"><path d="M7 1v8M4 6l3 3 3-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export Approved
+          </button>
+          <button class="gov-chip" id="govViewApprovalFlow" type="button">View Approval Flow</button>
+          <button class="gov-chip" id="govBulkOpenBtn" type="button" title="Submit many Add requests for one entity type from an Excel sheet">Bulk Upload</button>
+          <button class="gov-new-btn" id="govNewBtn" type="button">
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Submit New Change Request
+          </button>
+        </div>
+      </div>
+      <div class="gov-table-wrap">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Type</th>
+              <th>Entity</th>
+              <th>Title</th>
+              <th>Requested By</th>
+              <th>Status</th>
+              <th>Reviewer</th>
+              <th>Submitted Date</th>
+            </tr>
+          </thead>
+          <tbody id="govTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="gov-drawer" id="govDrawer">
+    <div class="gov-detail-modal">
+      <div class="dd-hd">
+        <div>
+          <div class="dt" id="govDrawerId">–</div>
+          <div class="dn" id="govDrawerTitle">–</div>
+        </div>
+        <button class="dd-close" id="govDrawerClose">×</button>
+      </div>
+      <div class="gov-drawer-body" id="govDrawerBody"></div>
+    </div>
+  </div>
+  <div class="gov-modal-overlay" id="govBulkOverlay">
+    <div class="gov-modal" style="width:980px">
+      <div class="gov-modal-head">
+        <h3>Bulk Upload — Add Records from Excel</h3>
+        <button class="gm-close" id="govBulkClose" type="button">×</button>
+      </div>
+      <div class="gov-modal-body">
+        <div class="gov-bulk-steps">
+          <div class="gov-bulk-step">
+            <h4>1. Choose what you're adding and download its template</h4>
+            <div class="gov-fg" style="margin-bottom:8px">
+              <label>Entity <span class="req">*</span></label>
+              <select id="govBulkType"><option value="">Select an entity…</option></select>
+            </div>
+            <div class="gf-hint" id="govBulkTypeHint" style="margin-bottom:8px">Each entity has its own template with its own columns.</div>
+            <button class="btn" id="govBulkTemplate" type="button" disabled>Download Excel template</button>
+          </div>
+          <div class="gov-bulk-step">
+            <h4>2. Upload the completed sheet</h4>
+            <input type="file" id="govBulkFile" accept=".xlsx"/>
+          </div>
+          <div class="gov-bulk-step" id="govBulkPreviewStep" style="display:none">
+            <h4>3. Review &amp; submit</h4>
+            <div class="gf-hint" id="govBulkSummary"></div>
+            <div class="gov-bulk-tbl-wrap">
+              <table class="gov-bulk-tbl">
+                <thead id="govBulkHead"></thead>
+                <tbody id="govBulkBody"></tbody>
+              </table>
+            </div>
+            <div class="gov-bulk-bar" id="govBulkBarWrap" style="display:none"><i id="govBulkBar"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="gov-modal-foot">
+        <span class="gf-hint" id="govBulkStatus" style="margin-right:auto"></span>
+        <button class="btn" id="govBulkCancel" type="button">Close</button>
+        <button class="btn btn-primary" id="govBulkSubmit" type="button" disabled>Submit requests</button>
+      </div>
+    </div>
+  </div>
+<div class="gov-modal-overlay" id="govFlowModal">
+  <div class="gov-modal gov-flow-modal">
+    <div class="gov-modal-head">
+      <h3>Approval Cycle Flow</h3>
+      <button class="gm-close" id="govFlowClose" type="button">×</button>
+    </div>
+    <div class="gov-modal-body">
+      <div class="gov-flow-note">
+        Enterprise Architecture reviews every request first and can approve or reject it directly. Where a second opinion is needed, Enterprise Architecture routes it to BT & HR or Clinical Governance and then records the final decision. Account and Sub Account requests never go to stakeholder review — Enterprise Architecture always decides them directly.
+      </div>
+      <div class="gov-flow-steps">
+        <div class="gov-flow-step">
+          <div class="gov-flow-icon">1</div>
+          <div>
+            <b>Requester submits request</b>
+            <span>Business user or technical owner submits a table, column, relationship, or master-data change request.</span>
+          </div>
+        </div>
+        <div class="gov-flow-arrow">→</div>
+        <div class="gov-flow-step">
+          <div class="gov-flow-icon">2</div>
+          <div>
+            <b>Enterprise Architecture initial review</b>
+            <span>Enterprise Architecture reviews the request and either approves or rejects it directly, or selects a stakeholder review route.</span>
+          </div>
+        </div>
+        <div class="gov-flow-arrow">→</div>
+        <div class="gov-flow-step">
+          <div class="gov-flow-icon">3</div>
+          <div>
+            <b>Stakeholder review and final EA decision (if routed)</b>
+            <span>If routed, BT & HR or Clinical Governance reviews the request, then Enterprise Architecture records the final Approved or Rejected status.</span>
+          </div>
+        </div>
+      </div>
+      <div class="gov-decision-grid">
+        <div class="gov-decision pending"><b>Pending EA Review</b><span>Waiting for initial Enterprise Architecture review — approve, reject, or route to stakeholders.</span></div>
+        <div class="gov-decision pending"><b>Pending BT & HR Review</b><span>Waiting for BT & HR review — then sent to Final Review.</span></div>
+        <div class="gov-decision pending"><b>Pending Final Review</b><span>BT & HR review is done; waiting for the final approve / reject decision.</span></div>
+        <div class="gov-decision pending"><b>Pending Clinical Governance Review</b><span>Waiting for Clinical Governance approval.</span></div>
+        <div class="gov-decision accepted"><b>Approved</b><span>Final EA approval completed; ready for implementation.</span></div>
+        <div class="gov-decision rejected"><b>Rejected</b><span>Final decision is not approved.</span></div>
+      </div>
+    </div>
+    <div class="gov-modal-foot">
+      <button class="gov-chip" id="govFlowCloseFooter" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<div class="gov-toast" id="govToast"></div>
+  <div class="view-container active" id="guideView" role="tabpanel" aria-labelledby="tab-guide" tabindex="0">
+    <div class="rg-wrap" id="rgWrap">
+      <div class="rg-intro">
+        <div class="rg-kicker">How the taxonomy fits together</div>
+        <h2>Relationship Guide</h2>
+        <p>A walk-through of how every level of the organization connects to the next. Company sits at the top, with a Region → Business Unit branch off to one side. Departments hang under a Company and/or a Sector, then break down into Function → Section → Sub-Section, and Positions attach to a Function, Section, or Sub-Section. Scope attaches to Position, Specialization is a cross-cutting label on a Sector, Department, or Function, Specialty → Sub-Specialty → Diagnosis is an independent clinical side-branch, and Account → Sub Account is a separate commercial branch. Click any card or arrow for an explanation and live record counts.</p>
+      </div>
+      <div class="rg-flow" id="rgFlow"></div>
+      <div class="rg-branch" id="rgBranch"></div>
+      <div class="rg-legend" id="rgLegendNote">
+        <span class="rg-chip rg-chip-one">1</span> one record &nbsp;→&nbsp; <span class="rg-chip rg-chip-many">N</span> many child records. Click a connector to see the rule.
+      </div>
+    </div>
+    <aside class="rg-panel" id="rgPanel">
+      <div class="rg-panel-head">
+        <div>
+          <div class="rg-panel-kicker" id="rgPanelKicker">–</div>
+          <div class="rg-panel-title" id="rgPanelTitle">Select a card</div>
+        </div>
+        <button class="erdx-panel-close" id="rgPanelClose">×</button>
+      </div>
+      <div class="rg-panel-body" id="rgPanelBody">
+        <p style="color:var(--text-3);font-size:11.5px">Click any entity card or connector arrow in the diagram to see an explanation, how many records exist, and example entries.</p>
+      </div>
+    </aside>
+  </div>
+  <div class="view-container" id="knowledgeView" role="tabpanel" aria-labelledby="tab-knowledge" tabindex="0">
+    <div class="kb-wrap">
+      <section class="kb-main" id="kbMain"></section>
+      <aside class="kb-panel" id="kbPanel"></aside>
+    </div>
+  </div>
+  <div class="view-container" id="acctRecordsView" role="tabpanel" aria-label="Account Sector Records" tabindex="0">
+    <div class="ar-wrap" id="arRoot"></div>
+  </div>
+</main>
+</div>
+<div class="drawer" id="drawer">
+  <div class="dd-hd">
+    <div><div class="dt" id="ddType">–</div><div class="dn" id="ddName">–</div></div>
+    <button class="dd-close" id="ddClose">×</button>
+  </div>
+  <div class="dd-body">
+    <div class="dd-sect"><div class="dd-sect-t">Path</div><div class="dd-path" id="ddPath"></div></div>
+    <div class="dd-sect"><div class="dd-sect-t">Details</div><div id="ddDetails"></div></div>
+    <div class="dd-sect"><div class="dd-sect-t">Children (<span id="ddChildCt">0</span>)</div><div class="dd-children" id="ddChildren"></div></div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script src="app/sample-data.js"></script>
+<script src="app/org-core.js"></script>
+<script src="app/request-form.js"></script>
+<script src="app/orgmaster.js"></script>
+<script src="tour.js"></script>
+<script src="tour-steps.js"></script>
 </body>
 </html>

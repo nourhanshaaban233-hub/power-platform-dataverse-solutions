@@ -177,7 +177,11 @@ Old names are not deleted. They get an end date, so old reports still work. [See
 
 The tracker has its own guide: tables, progress in points, the dashboard, the bulk update, the change log and the Python scripts. [Open the tracker guide](sharepoint-revamp-tracker/TECHNICAL.md).
 
-## 9. Technology and functions
+## 9. Migration toolkit
+
+The Python toolkit has its own guide: the dry run, how a link finds its row, the guarded copy, the merge, the backups and the undo. [Open the toolkit guide](dataverse-migration-toolkit/TECHNICAL.md).
+
+## 10. Technology and functions
 
 | Library | Functions | Used here for |
 |---|---|---|
@@ -187,7 +191,7 @@ The tracker has its own guide: tables, progress in points, the dashboard, the bu
 | Project app | `calculateAverageTaskProgress` `getMilestoneStatus` `getDependentTaskStartDateError` | Progress, status and date rule |
 | Project app | `canCurrentUserEditTask` `getProjectAccessFilterExpression` | Who can edit and see |
 
-## 10. Limits
+## 11. Limits
 
 - The browser checks are only for comfort. The security roles in Dataverse are the real protection.
 - The flow for planned progress runs every 5 minutes for all projects. With many more projects, it should run only for changed ones.

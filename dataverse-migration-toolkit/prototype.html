@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dataverse Migration Toolkit · Demo</title>
+<meta name="description" content="Replay of a real run: compare two environments, dry run, copy, merge and undo. Invented data only.">
+<link rel="stylesheet" href="app/demo.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<header class="top">
+  <div class="top__name"><h1>Dataverse Migration Toolkit</h1><p>Moves rows from <b>Test</b> to <b>Live</b>. Look first, then write, and always keep a way back.</p></div>
+  <div class="top__act"><button type="button" class="btn btn--main" id="tour">▶ Guided tour</button><button type="button" class="btn" id="reset">Start again</button><a class="btn" href="https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/dataverse-migration-toolkit">Code and guide</a></div>
+</header>
+<p class="note"><b>A replay with invented data.</b> These scripts run in a terminal and have no screen. This page shows what they really print, next to the data they change.</p>
+<main>
+  <section class="steps" id="steps" aria-label="Steps"></section>
+  <div class="work">
+    <section class="term" aria-label="Terminal"><div class="term__bar"><i></i><i></i><i></i><span>Terminal</span><button type="button" id="clear">Clear</button></div><div class="term__out" id="out" tabindex="0" role="log" aria-live="polite"></div></section>
+    <section class="data">
+      <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="live">Live environment</button><button type="button" role="tab" data-tab="list">List to read</button><button type="button" role="tab" data-tab="log">Change log</button></div>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </section>
+  </div>
+</main>
+<script src="app/run-data.js"></script>
+<script src="app/demo.js"></script>
+<script src="tour.js"></script>
+<script src="app/tour-steps.js"></script>
+</body>
+</html>

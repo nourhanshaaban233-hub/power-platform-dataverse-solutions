@@ -1,9 +1,11 @@
 # 🗂️ Strategic Project Management Module
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="From the first idea to approval, tasks and results. One project open in the app, with its details and milestones on a board. 22 database tables. 13 automated flows.">
+  <img src="overview-light.svg" width="480" alt="From the first idea to approval, tasks and results. One project open in the app, with its details and milestones on a board. 22 database tables. 13 automated flows.">
 </picture>
+</p>
 
 One app to run every strategic project, from the first idea to approval, tasks, income and results.
 

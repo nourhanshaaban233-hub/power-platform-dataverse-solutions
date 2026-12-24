@@ -1,9 +1,11 @@
 # 🎯 Strategy Execution Cycle: From Vision to Results
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="Seven steps, each with an owner and a status. Seven steps: direction, strategy, moves, approve, projects, KPIs and review. The review leads back to the first step every quarter. ~40 connected tables. 5 approval checkpoints.">
+  <img src="overview-light.svg" width="480" alt="Seven steps, each with an owner and a status. Seven steps: direction, strategy, moves, approve, projects, KPIs and review. The review leads back to the first step every quarter. ~40 connected tables. 5 approval checkpoints.">
 </picture>
+</p>
 
 How a healthcare group turns a yearly strategy into approved projects, measures them, and reviews them every quarter.
 

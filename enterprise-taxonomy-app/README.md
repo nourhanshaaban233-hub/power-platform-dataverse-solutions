@@ -1,9 +1,11 @@
 # 🏷️ Enterprise Taxonomy App: One Official Name for Everything
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="Departments, clinics, processes and KPIs in one list. Organisation tree with regions, hospitals and departments, next to the details of the selected unit. ~100 database tables. ~40 small apps inside.">
+  <img src="overview-light.svg" width="480" alt="Departments, clinics, processes and KPIs in one list. Organisation tree with regions, hospitals and departments, next to the details of the selected unit. ~100 database tables. ~40 small apps inside.">
 </picture>
+</p>
 
 In a hospital group, the same department can have four different names in four systems. This app keeps one official list for departments, clinics, processes and KPIs.
 

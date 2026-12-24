@@ -1,9 +1,11 @@
 # ⚡ Power Platform and Dataverse Solutions
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="100%" alt="Business apps that share one governed database. Project app with a menu, totals and a card for each project. 3 connected solutions. 2 live demos to try.">
+  <img src="assets/overview-light.svg" width="480" alt="Business apps that share one governed database. Project app with a menu, totals and a card for each project. 3 connected solutions. 2 live demos to try.">
 </picture>
+</p>
 
 Three business apps I designed and built for a healthcare group. Together they take a yearly strategy down to projects, tasks and results.
 
